@@ -28,7 +28,7 @@ export const lessons: readonly Lesson[] = [
   { id: 'materials', title: '拆解一根电线，认识接线端子', time: '18 分钟', summary: '读剥线图和线材标识，用低压模型把两段导线接起来。', goal: '能区分线芯和绝缘层，按端子的标尺和夹持状态检查一个接头。', Content: materials },
   { id: 'gauge', title: '线有多粗，为什么', time: '16 分钟', summary: '比较粗细、长度和电流的影响，再做一题选线判断。', goal: '能预测压降的变化，并区分可计算的条件与要补齐的现场资料。', Content: gauge },
   { id: 'panel', title: '读懂配电箱、空开和漏保', time: '23 分钟', summary: '对照实拍与示意图，识读总开关、空开、漏保和面板参数。', goal: '能从标签与型号认识真实面板，在示意图中追踪回路并解释各类保护。', Content: panel },
-  { id: 'circuits', title: '插座怎样并联，为什么会跳闸', time: '23 分钟', summary: '看同一回路怎样供多个插座，模拟跳闸并练习报修。', goal: '能解释同一路插座的分支关系、共用负荷，以及怎样描述失电范围。', Content: circuits },
+  { id: 'circuits', title: '插座怎样并联，为什么会跳闸', time: '28 分钟', summary: '对照普通插座与空调专用回路，模拟跳闸并练习报修。', goal: '能说明普通插座怎样并联、怎样识读空调供电参数，以及如何描述失电范围。', Content: circuits },
   { id: 'safety', title: '遇到用电异常，先做什么', time: '12 分钟', summary: '练习识别跳闸、焦味、进水、冒烟和疑似触电时的第一步。', goal: '能区分该停用报修和该撤离求助的情况，并说出哪些操作会增加触电风险。', Content: safety },
   { id: 'practice', title: '从读懂户型到独立画图', time: '25 分钟', summary: '先读熟悉的两室一厅，再换一室一厅完成独立作业。', goal: '能在陌生户型上布置需求点位、分组，解释一个分组决定并列出待核验信息。', Content: practice },
 ];

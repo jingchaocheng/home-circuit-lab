@@ -28,6 +28,10 @@ const sources = [
   { label: '青岛市住房城乡建设局 · 绝缘导线接头的验收要求', url: 'https://www.qingdao.gov.cn/zwgk/xxgk/cxjs/gkml/gwfg/202010/t20201018_449041.shtml' },
   { label: '深圳市住房建设局 · 插座分支与接线质量指引', url: 'https://zjj.sz.gov.cn/attachment/1/1610/1610609/8264429.pdf#page=96' },
   { label: '应急管理部 · 家庭用电安全基本知识', url: 'https://www.mem.gov.cn/kp/shaq/201904/t20190403_365937.shtml' },
+  { label: '美的 · 案例挂机的技术参数表', url: 'https://assets.midea.com/ImageStore/186043/instructions/927f7575d0e768b8e5f2091995fd624b.pdf#page=13' },
+  { label: '美的 · 案例挂机的专用电源要求', url: 'https://assets.midea.com/ImageStore/186043/instructions/927f7575d0e768b8e5f2091995fd624b.pdf#page=22' },
+  { label: '天津市住宅设计标准 · 套内供电分路示例', url: 'https://zfcxjs.tj.gov.cn/sylm/gabsycs/xxbzgfgh/202407/W020240806366449720769.pdf#page=47' },
+  { label: '美的 · 多联机的供电方式示例', url: 'https://assets.midea.com/ImageStore/192367/instructions/aff8a752768ce42c57440f50e322b17c.pdf#page=18' },
 ];
 
 export function SourceLinks({ sourceIds, className }: { sourceIds?: number[]; className: string }) {

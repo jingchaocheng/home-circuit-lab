@@ -2,6 +2,7 @@ import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
 import { FaultExperiment } from '../lessons/Experiments'
 import { RepairReport } from '../lessons/CaseExercises'
 import { OutletBranching } from '../lessons/PracticeWiring'
+import { AirConditionerCase } from '../lessons/AirConditionerCase'
 
 <Notes title="一条插座回路，怎样分给两个插座" sourceIds={[9,25]}>
 
@@ -26,6 +27,18 @@ import { OutletBranching } from '../lessons/PracticeWiring'
 墙面上的两个插座即使排成一排，也可以是并联关系。验收时还要区分**接线盒内分支**与**借插座本体端子转接到下一只插座**。中国大陆住宅工程的质量指引要求，L 与 N 不利用插座本体的接线端子转接供电，保护导体在插座间也不得串联连接。实际是否能新增插座、怎样敷设和分组，还要请电工核对预计负荷、线路和保护条件。
 
 </Notes>
+
+<Notes title="主卧要装空调，为什么另画一路" sourceIds={[27,28,29,30]}>
+
+普通插座可以按设计共用 S1。空调需要按具体型号核对专用供电要求。本例从配电箱单独标出 **AC1 主卧空调回路**，与 S1 分开。天津住宅设计标准也以空调电源插座、一般插座与照明分路为例。实际有几路、每路供哪些设备，要结合设备说明和当地设计要求。
+
+读空调参数时，**额定制冷量**描述制冷能力，**输入功率**描述电气消耗，**输入电流**用 A 表示。选线前给专业电工提供具体型号、额定供电条件、最大输入电流和预计安装位置，供他结合线路长度、敷设和保护要求一起核验。
+
+配电箱到空调供电点的固定线路，与空调设备自带的电源线、室内外机连接线，是三处需要分别核对的线路。空调用专用插座还是固定接线、从室内机还是室外机侧接入电源，要看该型号的安装图。说明书里的设备线规格不能直接套作墙内线径。
+
+</Notes>
+
+<AirConditionerCase />
 
 <Notes title="遇到跳闸，先分清三类现象">
 

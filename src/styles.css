@@ -342,6 +342,7 @@ input[type="range"] { width: 100%; min-height: 19px; margin: 0; accent-color: va
 .home-case summary { width: fit-content; color: var(--brand); font-weight: 650; }
 .course-plan { margin-top: 11px; border: 1px solid var(--line); background: var(--surface); }
 .course-plan > canvas { width: 100%; height: auto; }
+.ac-plan-caption { margin: 0; padding: 8px 10px; border-top: 1px solid var(--line); }
 .plan-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 7px 11px; padding: 9px 11px; border-top: 1px solid var(--line); }
 .plan-key span, .plan-key small { display: block; }
 .plan-key span { color: var(--brand-deep); font-size: .875rem; font-weight: 650; }
