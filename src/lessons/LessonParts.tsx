@@ -23,6 +23,11 @@ const sources = [
   { label: 'MIT · 电池、负载与闭合回路', url: 'https://learn.illuminations.mit.edu/chapter/electronics' },
   { label: 'Purdue · 电池与小电机模型', url: 'https://www.purdue.edu/hardware-store-science/wp-content/uploads/2021/08/21-Electromagnets-and-Motors_Module-Overview.pdf' },
   { label: '国家发展改革委 · 供电营业规则', url: 'https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20347' },
+  { label: 'WAGO · 221 系列端子操作说明', url: 'https://www.wago.com/us/221-handling-instructions' },
+  { label: 'WAGO · 221-412 双孔端子资料', url: 'https://www.wago.com/us/wire-splicing-connectors/compact-splicing-connector/p/221-412' },
+  { label: '青岛市住房城乡建设局 · 绝缘导线接头的验收要求', url: 'https://www.qingdao.gov.cn/zwgk/xxgk/cxjs/gkml/gwfg/202010/t20201018_449041.shtml' },
+  { label: '深圳市住房建设局 · 插座分支与接线质量指引', url: 'https://zjj.sz.gov.cn/attachment/1/1610/1610609/8264429.pdf#page=96' },
+  { label: '应急管理部 · 家庭用电安全基本知识', url: 'https://www.mem.gov.cn/kp/shaq/201904/t20190403_365937.shtml' },
 ];
 
 export function SourceLinks({ sourceIds, className }: { sourceIds?: number[]; className: string }) {

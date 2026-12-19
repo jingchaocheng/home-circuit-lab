@@ -25,10 +25,10 @@ export const lessons: readonly Lesson[] = [
   { id: 'voltage', title: '电压和电流有什么不同', time: '12 分钟', summary: '调电压和电阻，验证开关断开和并联时，V 和 A 分别怎么变。', goal: '能解释为什么电源有电压时电流可以是零，也能预测并联后总电流的变化。', Content: voltage },
   { id: 'quantities', title: '功率、铭牌和度电', time: '15 分钟', summary: '读两室一厅里的示例铭牌，用功率和时间算出用电量。', goal: '能分辨额定电压、电流和输入功率，并在给定运行条件下估算用电量。', Content: quantities },
   { id: 'conductors', title: '火线、零线和地线', time: '10 分钟', summary: '在图中跟踪 L、N、PE，分清正常与故障时的路径。', goal: '能说出 L、N、PE 各做什么，以及为什么灯灭了仍不能碰线路。', Content: conductors },
-  { id: 'materials', title: '拆解一根电线', time: '12 分钟', summary: '对照剥线图和横截面，分清线芯、股数、绝缘与截面积。', goal: '能指出 2.5 mm² 对应图中哪一部分，读懂一条线材标识。', Content: materials },
+  { id: 'materials', title: '拆解一根电线，认识接线端子', time: '18 分钟', summary: '读剥线图和线材标识，用低压模型把两段导线接起来。', goal: '能区分线芯和绝缘层，按端子的标尺和夹持状态检查一个接头。', Content: materials },
   { id: 'gauge', title: '线有多粗，为什么', time: '16 分钟', summary: '比较粗细、长度和电流的影响，再做一题选线判断。', goal: '能预测压降的变化，并区分可计算的条件与要补齐的现场资料。', Content: gauge },
   { id: 'panel', title: '读懂配电箱、空开和漏保', time: '23 分钟', summary: '对照实拍与示意图，识读总开关、空开、漏保和面板参数。', goal: '能从标签与型号认识真实面板，在示意图中追踪回路并解释各类保护。', Content: panel },
-  { id: 'circuits', title: '为什么要分路，为什么会跳闸', time: '16 分钟', summary: '比较过负荷、短路和漏电，写一条让电工能用的报修说明。', goal: '能区分三类故障的原理，并在未查明原因时记录失电范围和用电情况。', Content: circuits },
+  { id: 'circuits', title: '插座怎样并联，为什么会跳闸', time: '23 分钟', summary: '看同一回路怎样供多个插座，模拟跳闸并练习报修。', goal: '能解释同一路插座的分支关系、共用负荷，以及怎样描述失电范围。', Content: circuits },
   { id: 'safety', title: '遇到用电异常，先做什么', time: '12 分钟', summary: '练习识别跳闸、焦味、进水、冒烟和疑似触电时的第一步。', goal: '能区分该停用报修和该撤离求助的情况，并说出哪些操作会增加触电风险。', Content: safety },
   { id: 'practice', title: '从读懂户型到独立画图', time: '25 分钟', summary: '先读熟悉的两室一厅，再换一室一厅完成独立作业。', goal: '能在陌生户型上布置需求点位、分组，解释一个分组决定并列出待核验信息。', Content: practice },
 ];

@@ -108,6 +108,7 @@ function LessonQuiz({ lesson, done, markDone }: { lesson: Lesson; done: boolean;
   const [saveFailed, setSaveFailed] = useState(false);
   const questions = checkpoints[lesson.id];
   const allCorrect = questions.every(({ correct }, index) => answers[index] === correct);
+  const retryQuestion = questions.find(({ correct }, index) => answers[index] !== undefined && answers[index] !== correct);
 
   function answerQuestion(index: number, option: number) {
     const next = { ...answers, [index]: option };
@@ -125,8 +126,8 @@ function LessonQuiz({ lesson, done, markDone }: { lesson: Lesson; done: boolean;
       </fieldset>;
     })}
     <div className="quiz-summary" aria-live="polite">{allCorrect ? `本节自测通过。${saveFailed ? ' 浏览器暂时无法保存进度。' : ''}` : done ? '此前已通过本节自测。' : ''}</div>
-    {questions.some(({ correct }, index) => answers[index] !== undefined && answers[index] !== correct) && <button type="button" className="button light" onClick={() => {
-      const experiment = document.getElementById('lesson-experiment');
+    {retryQuestion && <button type="button" className="button light" onClick={() => {
+      const experiment = document.getElementById(retryQuestion.reviewTarget ?? 'lesson-experiment');
       experiment?.focus({ preventScroll: true });
       experiment?.scrollIntoView({ block: 'start' });
     }}>回到实验验证</button>}

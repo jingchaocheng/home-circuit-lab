@@ -364,6 +364,31 @@ input[type="range"] { width: 100%; min-height: 19px; margin: 0; accent-color: va
 .case-exercise h4 { margin: 0 0 3px; color: var(--brand-deep); }
 .repair-review h4:not(:first-child) { margin-top: 9px; }
 .repair-review p, .assignment-results p { overflow-wrap: anywhere; }
+.splice-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 12px; margin-block: 11px; }
+.splice-figure { display: grid; align-content: center; gap: 8px; min-height: 170px; padding: 10px; border-radius: 2px; background: var(--canvas); color: #e1eeea; }
+.splice-figure p { text-align: center; font-size: .85rem; }
+.splice-drawing { position: relative; display: grid; gap: 7px; padding-block: 12px; }
+.splice-drawing::before { position: absolute; inset: 0 9% 0 47%; border: 1px solid #a5bbb9; border-radius: 5px; background: #8dacf126; content: ''; }
+.splice-row { position: relative; height: 32px; }
+.splice-line { --bare-portion: 32%; position: absolute; top: 12px; left: 6%; z-index: 1; display: flex; width: 38%; height: 9px; }
+.splice-line i { flex: 1; border-radius: 3px 0 0 3px; background: #75a7ba; }
+.splice-line b { width: var(--bare-portion); border-radius: 0 3px 3px 0; background: #ffbf78; }
+.splice-figure[data-length="short"] .splice-line { --bare-portion: 21%; }
+.splice-figure[data-length="long"] .splice-line { --bare-portion: 51%; }
+.splice-figure[data-placed="true"] .splice-line { left: 14%; width: 63%; }
+.splice-slot { position: absolute; inset: 2px 15% 2px 47%; border: 1px solid #a5bbb955; border-radius: 3px; background: #182b34; }
+.splice-slot i { position: absolute; top: 2px; right: 12%; z-index: 2; width: 35%; height: 6px; border-radius: 2px; background: #f1a365; transform-origin: right center; }
+.splice-figure[data-raised="true"] .splice-slot i { transform: rotate(28deg); }
+.splice-bus { position: absolute; inset: 25px auto 25px 77%; z-index: 1; width: 3px; background: #c8ac77; }
+.splice-actions ol { display: grid; align-items: start; gap: 5px; margin: 8px 0; padding-left: 25px; }
+.splice-actions .button { justify-content: space-between; width: 100%; min-height: 34px; padding-block: 3px; text-align: left; }
+.splice-reset { padding: 0; border: 0; background: transparent; color: var(--brand); }
+.wiring-result strong { color: var(--brand-deep); }
+.outlet-branch-map { display: grid; margin: 9px 0; border: 1px solid var(--line); background: var(--wash); }
+.outlet-branch-map > div { display: grid; grid-template-columns: clamp(66px, 16vw, 114px) minmax(0, 1fr); gap: 5px 10px; padding: 7px 10px; }
+.outlet-branch-map > div + div { border-top: 1px solid var(--line); }
+.outlet-branch-map dt { color: var(--brand-deep); font-weight: 650; }
+.outlet-branch-map span { color: var(--accent); }
 .exercise-fields { min-width: 0; margin: 12px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); }
 .exercise-fields legend { padding: 0 8px 0 0; color: var(--brand-deep); font-weight: 650; }
 .exercise-fields .lab-controls { margin-top: 0; }

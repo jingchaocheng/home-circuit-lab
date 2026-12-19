@@ -3,6 +3,7 @@ type Checkpoint = {
   choices: readonly [string, string, string];
   correct: 0 | 1 | 2;
   feedback: readonly [string, string, string];
+  reviewTarget?: string;
 };
 
 export const checkpoints: Record<string, readonly Checkpoint[]> = {
@@ -41,6 +42,8 @@ export const checkpoints: Record<string, readonly Checkpoint[]> = {
       feedback: ['先数独立的绝缘包络，再数其中的金属丝。', '一个独立绝缘线芯，里面的导体由多股金属丝组成。', '在实验里切换单股和多股。绝缘圈仍只有一层，变化的是里面。'] },
     { question: '标记 3 × 2.5 mm² 的电缆里，2.5 mm² 指什么？', choices: ['每根线芯的导体标称截面积', '三根线芯的绝缘外径之和', '整根电缆的外部尺寸'], correct: 0,
       feedback: ['3 是芯数，2.5 mm² 是每芯导体的标称截面积。', 'mm² 是面积，外径用 mm 表示。绝缘部分也不计入导体。', '回到横截面，先分清金属与绝缘，再看标称截面积描述哪一层。'] },
+    { question: '手柄端子已经压紧，但外面还有一段裸铜。桌面练习里应该怎么判断？', choices: ['压紧了就可以', '拿胶带包住就算完成检查', '重新按端子标尺准备线头，检查裸铜和夹持位置'], correct: 2, reviewTarget: 'splice-workshop',
+      feedback: ['夹紧只是其中一项。端子外的裸铜仍可能碰到相邻导体。', '胶带不能替代正确的线头长度和夹持。回到模型试试“剥长了”。', '长度合适时，铜芯在正确位置被夹紧，外侧不应留下裸露金属。'] },
   ],
   gauge: [
     { question: '截面积和电流固定，把单程 20 m 改为 40 m，压降如何变化？', choices: ['减半', '保持不变', '约变为两倍'], correct: 2,
@@ -59,6 +62,10 @@ export const checkpoints: Record<string, readonly Checkpoint[]> = {
       feedback: ['可以记录跳闸位置、失电范围和当时在用的设备，请电工排查。', 'RCBO 还提供过负荷和短路保护，单凭手柄位置无法区分。', '短路只是它可能响应的情况之一，还要结合其他检查结果。'] },
   ],
   circuits: [
+    { question: 'S1 上游仍正常供电，拔掉主卧插座上的设备。客厅设备会怎样？', choices: ['客厅设备仍可运行，上游总电流减少', '客厅设备也必须停机', '保护地线会承担主卧设备原来的工作电流'], correct: 0, reviewTarget: 'outlet-branch-lab',
+      feedback: ['两个负载各有支路，拔掉一个会减少总电流。', '按下实验里的“拔掉主卧设备”，留意客厅支路有没有断开。', 'PE 是保护路径。在这个正常供电情境里，主卧设备拔掉后不再消耗工作电流。'] },
+    { question: '三孔连接器的各个孔在内部互通。能否分别放入 L、N、PE 当作三个独立的连接点？', choices: ['可以，三个孔就是三组', '不行，互通的孔只构成同一组连接', '只要三个线头的颜色不同就可以'], correct: 1, reviewTarget: 'outlet-branch-lab',
+      feedback: ['回看接线端子模型。孔之间导通，所以位置分开也会变成同一个电气连接点。', 'L、N、PE 应按各自的连接关系保持分开，不能放入同一个内部互通的端子。', '绝缘外皮颜色不会改变端子内部的导电关系。'] },
     { question: '部分电流经非预期路径返回，哪种监测最对应这个现象？', choices: ['累计用电量', '只看短路电流', '流出和返回的电流差'], correct: 2,
       feedback: ['累计用电量无法说明回程去了哪里。切换“漏电”，看模型比的是哪两项。', '短路也可能让电流很大。题目强调有一部分电流没有沿预期路径返回。', '剩余电流保护比较工作导体电流，差额达到动作条件时会断开。'] },
     { question: '厨房插座跳闸，客厅灯还亮。下一步怎样做有助于排查？', choices: ['记录失电范围和当时的电器，请专业人员判断', '认定所有线路都已断电', '反复合闸直到不再跳'], correct: 0,

@@ -1,6 +1,31 @@
 import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
 import { FaultExperiment } from '../lessons/Experiments'
 import { RepairReport } from '../lessons/CaseExercises'
+import { OutletBranching } from '../lessons/PracticeWiring'
+
+<Notes title="一条插座回路，怎样分给两个插座" sourceIds={[9,25]}>
+
+在这套两室一厅里，主卧插座和客厅插座都归 **S1 普通插座回路**。“从一处供电分出去”通常说的是共用同一条回路。每个插座都跨在同一对供电导体之间，各自的电器形成独立支路，这就叫**并联**。两个用电设备可以独立插拔，共用上游导线和保护器会承担同时运行的负荷。
+
+</Notes>
+
+<OutletBranching />
+
+<Notes title="看实体分支时，要数清三组导体" sourceIds={[24,25,26]}>
+
+图纸上画一根线，常是在说“这些插座属于 S1”。看实物时，要把相线 **L**、中性线 **N**、保护导体 **PE** 分开识读。以接线盒里的分支关系为例：
+
+<dl className="outlet-branch-map">
+  <div><dt>L · 相线</dt><dd>来线 L <span>→</span> L 的独立分支点 <span>→</span> 两个插座各自的 L</dd></div>
+  <div><dt>N · 中性线</dt><dd>来线 N <span>→</span> N 的独立分支点 <span>→</span> 两个插座各自的 N</dd></div>
+  <div><dt>PE · 保护导体</dt><dd>上游 PE <span>→</span> 独立的保护连接 <span>→</span> 两个插座各自的 PE</dd></div>
+</dl>
+
+一个内部互通的多孔端子只承担**一组**连接。例如，一个进、两个出的 L 支路属于同一个 L 连接点，N 和 PE 各有独立的连接点。把 L、N、PE 分插进**同一个内部互通的端子**，会把这些导体接在一起。
+
+墙面上的两个插座即使排成一排，也可以是并联关系。验收时还要区分**接线盒内分支**与**借插座本体端子转接到下一只插座**。中国大陆住宅工程的质量指引要求，L 与 N 不利用插座本体的接线端子转接供电，保护导体在插座间也不得串联连接。实际是否能新增插座、怎样敷设和分组，还要请电工核对预计负荷、线路和保护条件。
+
+</Notes>
 
 <Notes title="遇到跳闸，先分清三类现象">
 
