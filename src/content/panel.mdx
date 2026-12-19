@@ -1,6 +1,6 @@
-import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
-import { PanelExperiment } from '../lessons/Experiments'
+import { Experiment, Notes } from '../lessons/LessonParts'
 import { PlanReading, ProtectionReading, ProtectionScenario } from '../lessons/CaseExercises'
+import { PanelPhotoComparison } from '../lessons/PanelPhotoComparison'
 
 <Notes title="从总开关一路读到一个房间">
 
@@ -12,9 +12,8 @@ import { PlanReading, ProtectionReading, ProtectionScenario } from '../lessons/C
 
 <PlanReading />
 
-<Experiment title="从箱门标签走到对应的器件" description="这是两室一厅案例的器件位置示意。分路标签表示用途，器件缩写表示具备的保护。">
-  <TryIt steps={['点“总开关”，找 L1、S1 和 K1 的共同上游入口。', '对照“空开 MCB”和“漏保 RCBO”，比较两类器件提供哪些保护。', '点“N 排”和“PE 排”，把它们与第 4 课的工作路径和保护路径对应起来。']} />
-  <PanelExperiment />
+<Experiment title="在实拍里认出总开关、空开和漏保" description="点照片上的编号放大器件，也会选中下方示意图的对应项。英国家用箱和课程案例的布局不同，可以对照面板标记和器件职责。">
+  <PanelPhotoComparison />
 </Experiment>
 
 <Notes title="空开、漏保分别在看什么" sourceIds={[1,9,17,18]}>

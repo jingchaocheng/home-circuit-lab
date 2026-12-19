@@ -229,6 +229,22 @@ input[type="range"] { width: 100%; min-height: 19px; margin: 0; accent-color: va
 .panel-part small { font-size: .78rem; }
 .panel-reading { display: grid; align-content: start; gap: 8px; }
 .panel-reading > .button { justify-self: start; }
+.panel-photo { margin: 0; }
+.panel-photo-window { position: relative; overflow: hidden; background: var(--canvas); }
+.panel-photo-window img { position: absolute; display: block; height: auto; max-width: none; }
+.panel-photo figcaption { margin-top: 6px; color: var(--muted); font-size: .82rem; }
+.panel-photo figcaption .text-link:first-of-type { margin-left: .4em; }
+.panel-photo-spot, .panel-photo-match { position: absolute; z-index: 1; display: block; padding: 0; border: 2px solid #fff4ce; border-radius: 3px; background: transparent; }
+.panel-photo-spot span { position: absolute; left: 50%; top: 0; display: grid; width: clamp(20px, 4vw, 28px); aspect-ratio: 1; place-items: center; transform: translate(-50%, -55%); border: 1px solid #463822; border-radius: 50%; background: #fff4ce; color: #2b251c; font: 700 .85rem/1 var(--mono); }
+.panel-photo-spot[aria-pressed="true"], .panel-photo-spot:hover, .panel-photo-match[data-selected="true"] { z-index: 2; border-color: #f9bf60; box-shadow: 0 0 0 1px #3b2a15; }
+.panel-photo-spot[aria-pressed="true"] span { background: #f9bf60; }
+.panel-photo-match { pointer-events: none; border-color: #fff4ce80; border-style: dashed; }
+.panel-photo-reading { display: grid; grid-template-columns: minmax(82px, 138px) minmax(0, 1fr); align-items: start; gap: clamp(9px, 3vw, 18px); margin-top: 10px; padding: 10px; border: 1px solid var(--line); background: var(--wash); }
+.panel-photo-reading h3, .panel-schematic-title { color: var(--brand-deep); font-size: 1rem; }
+.panel-photo-reading dl { display: grid; gap: 7px; margin-top: 7px; color: var(--muted); font-size: .9rem; }
+.panel-photo-reading dt { color: var(--brand-deep); font-weight: 700; }
+.panel-photo-tip { margin-top: 11px; color: var(--muted); font-size: .875rem; }
+.panel-schematic-title { margin-block: 17px 7px; }
 .breaker-detail { width: 25px; height: 30px; border: 1px solid #a8b9b8; border-radius: 2px; background: linear-gradient(#e6edf3 38%, #5e7691 39% 62%, #bfcedb 64%); }
 .panel-part.part-0 .breaker-detail { width: 40px; background: linear-gradient(#e6edf3 38%, #c07657 39% 62%, #bfcedb 64%); }
 .panel-part.part-4, .panel-part.part-5 { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; padding-inline: 10px; }
