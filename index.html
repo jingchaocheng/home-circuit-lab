@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7ef">
+  <meta name="description" content="用互动实验认识家用电线、配电箱和分路保护，再在户型图上练习规划家庭电路。">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <title>家庭电路学习与设计 · 电路研习所</title>
+</head>
+<body>
+  <div id="root"></div>
+  <section id="local-file-help" hidden>
+    <h1>打开电路研习所</h1>
+    <p>新版通过本机 HTTP 服务打开。可在项目目录运行下面的命令，再打开 <a href="http://127.0.0.1:8765/">本机预览</a>。</p>
+    <pre>python -m http.server 8765 --bind 127.0.0.1 --directory dist</pre>
+    <button type="button" id="download-legacy-design" hidden>导出此地址中的旧版线路方案</button>
+  </section>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('local-file-help').hidden = false;
+      try {
+        const legacy = localStorage.getItem('home-circuit-lab-design-v1');
+        if (legacy) {
+          const button = document.getElementById('download-legacy-design');
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            const url = URL.createObjectURL(new Blob([legacy], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '旧版家庭线路方案.json';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+        }
+      } catch {
+        // Some browsers disable storage for local files.
+      }
+    }
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

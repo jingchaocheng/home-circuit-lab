@@ -1,0 +1,34 @@
+import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
+import { QuantityExperiment } from '../lessons/BeginnerLabs'
+
+<Notes title="先学会读一张铭牌">
+
+<dl className="term-grid">
+  <div><dt>电压 · V，伏特</dt><dd>电源两个端点之间的电位差有多大？</dd></div>
+  <div><dt>电流 · A，安培</dt><dd>每秒通过导线截面的电荷有多少？</dd></div>
+  <div><dt>功率 · W，瓦特</dt><dd>设备每秒使用多少电能？</dd></div>
+  <div><dt>电能 · kWh，千瓦时</dt><dd>这段时间总共用了多少电能？1 kWh 是 1 度电。</dd></div>
+</dl>
+
+假想电水壶铭牌写着 **220 V~、50 Hz、1800 W**。220 V~ 标的是额定交流电压，50 Hz 是交流频率，1800 W 表示额定输入功率。铭牌如果另列 **A**，那一项才以安培描述电流。铭牌上的额定功率也不等于运行过程中每一刻的实测功率。
+
+1800 W 是 1.8 kW。假设它持续以额定功率工作 5 分钟，这 5 分钟约用 **1.8 × (5 ÷ 60) = 0.15 kWh**。W 和 kW 说的是功率，Wh 和 kWh 说的是累计用电量。1 kWh = 1000 Wh。
+
+</Notes>
+
+<Experiment title="比较电器的耗电量和工作电流" description="假设有功功率恒定。供电电压用 220 V，功率因数是可切换的假设值。">
+  <TryIt steps={['依次点“灯开 10 小时”和“电热器开 6 分钟”，记下两次用电量。', '保留电热器，把时间从 6 改成 12 分钟，比较 W、A 和 kWh 谁变了。', '把功率因数改成 0.8，在同样的功率和时间下比较电流与用电量。']} />
+  <QuantityExperiment />
+</Experiment>
+
+<Notes title="为什么估算电流还需要一个条件" sourceIds={[5,12]}>
+
+**对近似纯电阻的负载**，功率因数接近 1，可以用功率除以电压估算电流。例如 1000 W ÷ 220 V ≈ 4.55 A。**对一般单相交流负载**，有功功率还取决于功率因数。保持 1000 W 和 220 V 不变，假设功率因数从 1 降到 0.8，计算电流会从约 4.55 A 增至 5.68 A。
+
+$$
+P = U_{\mathrm{rms}} I_{\mathrm{rms}} \times \mathrm{PF}
+$$
+
+式中的 U 和 I 是交流的有效值，PF 是功率因数。住户可以从铭牌或说明书查电器的额定输入参数。真实电器可能启停、变功率，选线和保护要使用合适的设计参数，网页估算值供理解与比较。
+
+</Notes>

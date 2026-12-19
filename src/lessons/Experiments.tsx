@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { WireDiagram, wireMaterials } from './WireDiagram';
+
+export function WireExperiment({ gauge = false }: { gauge?: boolean }) {
+  const [material, setMaterial] = useState<keyof typeof wireMaterials>('copper');
+  const [stranded, setStranded] = useState(false);
+  const [area, setArea] = useState(2.5);
+  const [length, setLength] = useState(20);
+  const [current, setCurrent] = useState(10);
+  const { name, rho } = wireMaterials[material];
+  const resistance = rho * length * (gauge ? 2 : 1) / area;
+  const stats = gauge
+    ? [['回路电阻', `${resistance.toFixed(3)} Ω`], ['电压降', `${(resistance * current).toFixed(2)} V`], ['线路有功损耗', `${(resistance * current ** 2).toFixed(1)} W`]]
+    : [['导体电阻率', `${rho.toFixed(4)} Ω·mm²/m`], ['这段导体的电阻', `${resistance.toFixed(3)} Ω`]];
+  return <>
+    <div className="wire-experiment">
+      <div className="wire-model">
+        <div className="wire-caption"><span>{gauge ? '回路里一根导线的切面' : `单芯${stranded ? '多股' : '单股'} · 结构示意`}</span><strong>{name} · {area} mm²</strong></div>
+        <WireDiagram material={material} area={area} stranded={stranded} />
+      </div>
+      <div className="experiment-controls">
+        {!gauge && <label className="control-field">导体材料<select value={material} onChange={event => setMaterial(event.currentTarget.value === 'aluminum' ? 'aluminum' : 'copper')}><option value="copper">铜</option><option value="aluminum">铝</option></select></label>}
+        {!gauge && <label className="control-field">线芯结构<select value={stranded ? 'stranded' : 'solid'} onChange={event => setStranded(event.currentTarget.value === 'stranded')}><option value="solid">单芯单股</option><option value="stranded">单芯多股</option></select></label>}
+        <label className="control-field">导体截面积<select value={area} onChange={event => setArea(Number(event.currentTarget.value))}>{[1.5, 2.5, 4, 6, 10, 16].map(value => <option key={value} value={value}>{value} mm²</option>)}</select></label>
+        <label className="control-field"><span>{gauge ? '单程长度' : '导体长度'} <output>{length} m</output></span><input type="range" min="1" max="60" value={length} onChange={event => setLength(event.currentTarget.valueAsNumber)} /></label>
+        {gauge && <label className="control-field"><span>模型电流 <output>{current} A</output></span><input type="range" min="1" max="32" value={current} onChange={event => setCurrent(event.currentTarget.valueAsNumber)} /></label>}
+      </div>
+    </div>
+    <div id="wire-results" className="experiment-results" aria-live="polite">{stats.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <p className="experiment-note">{gauge ? '按 20 °C 铜导体及纯电阻回路近似计算。图中只展示回路内一根线。数值用于比较趋势，实际选线要核验载流量和保护配合。' : '多股图以七股为例。两种视图均为结构示意。模型按 20 °C 典型电阻率计算，股数只改变示意图，未把绞合长度和制造公差计入电阻。'}</p>
+  </>;
+}
+
+const panelParts = [
+  { title: '进线开关', short: '总开关', area: '共同入口', description: '集中控制配电箱下游供电。符合住宅规范要求的进线开关具有隔离功能，能同时断开相线和中性线。' },
+  { title: '小型断路器 · MCB', short: 'MCB', area: '照明分路示例', description: '响应过负荷和短路。比如照明线路出现低阻抗故障，电流可能快速增大并触发过电流保护。普通 MCB 不检测剩余电流。' },
+  { title: '带过电流保护的剩余电流动作断路器 · RCBO', short: 'RCBO', area: '厨房插座示例', description: '在同一个器件内提供剩余电流、过负荷和短路保护。厨房分路的具体保护仍要按设计选型。' },
+  { title: '中性线端子排 · N', short: 'N 排', area: '', description: '用于中性线连接。中性线正常工作时可承载电流，带剩余电流保护的回路还要按电气设计处理各自的中性线。' },
+  { title: '保护导体端子排 · PE', short: 'PE 排', area: '', description: '用于保护导体连接，维持保护接地连续性。' },
+  { title: '剩余电流动作断路器 · RCCB', short: '对照 RCCB', area: '', description: '检测流出和返回电流的差，达到动作条件时断开。没有内置过电流保护，需要与合适的保护装置配合。此项用于器件对照。' },
+];
+
+export function PanelExperiment() {
+  const [active, setActive] = useState(0);
+  const selected = panelParts[active];
+  return <>
+    <div className="panel-experiment">
+      <div className="panel-case" role="group" aria-label="配电箱元件">{panelParts.slice(0, 5).map((part, index) => (
+        <button key={part.short} type="button" className={`panel-part part-${index}`} aria-label={part.short} aria-pressed={index === active} onClick={() => setActive(index)}><span className="breaker-detail" aria-hidden="true" /><strong>{part.short}</strong>{part.area && <small>{part.area}</small>}</button>
+      ))}</div>
+      <div className="panel-reading"><div id="panel-details" className="experiment-detail" aria-live="polite"><h3>{selected.title}</h3><p>{selected.description}</p></div><button className="button light" type="button" aria-pressed={active === 5} onClick={() => setActive(5)}>对照 RCCB</button></div>
+    </div>
+    <p className="experiment-note">图中只标出器件位置和功能。实际配电箱须按系统设计选型和安装。</p>
+  </>;
+}
+
+const faultModes = [
+  { label: '正常', result: '三条支路均供电', monitor: '工作电流正常，流出与返回匹配', explanation: '实验假定所有负载处于正常工作状态，保护器保持闭合。' },
+  { label: '持续过负荷', result: '厨房插座回路断开', monitor: '过电流保护 · 工作电流持续过大', explanation: '正常路径还在，但假设持续过负荷已达到动作条件。照明和普通插座仍供电。' },
+  { label: '漏电', result: '厨房插座回路断开', monitor: '剩余电流保护 · 流出与返回有差额', explanation: '部分电流通过非预期路径返回，差额达到动作条件。其他分路继续供电。' },
+  { label: '短路', result: '厨房插座回路断开', monitor: '过电流保护 · 异常通路使电流很大', explanation: '这里假定短路保护只切断厨房分路。真实故障中，上一级是否也动作取决于保护配合。' },
+];
+
+export function FaultExperiment() {
+  const [active, setActive] = useState(0);
+  const mode = faultModes[active];
+  return <>
+    <div className="scenario-buttons" role="group" aria-label="模拟场景">{faultModes.map(({ label }, index) => <button key={label} type="button" className="button light" onClick={() => setActive(index)} aria-pressed={active === index}>{label}</button>)}</div>
+    <div id="scenario-circuits" className="scenario-circuits">{['照明回路', '普通插座回路', '厨房插座回路'].map((label, index) => {
+      const tripped = index === 2 && active > 0;
+      return <div className={`scenario-circuit${tripped ? ' tripped' : ''}`} key={label}><i /><span>{label}</span><strong>{tripped ? '已断开' : '供电中'}</strong></div>;
+    })}</div>
+    <div className="experiment-detail" aria-live="polite"><h3>{mode.result}</h3><p><strong>{mode.monitor}</strong></p><p>{mode.explanation}</p></div>
+  </>;
+}
