@@ -1,4 +1,5 @@
 import { circuitColors, deviceTypes, planSize, type Circuit, type Layout, type Point } from './model';
+import { assignmentRooms } from './assignment';
 
 const iconPaths = {
   bolt: 'M13 2 4.5 13H11l-1 9 9.5-12H13l1-8Z',
@@ -148,6 +149,50 @@ function drawApartment(ctx: CanvasRenderingContext2D, paper: boolean) {
   ctx.fillText('入户', 368, 461);
 }
 
+function drawAssignmentApartment(ctx: CanvasRenderingContext2D) {
+  const { bedroom, living, kitchen, entry } = assignmentRooms;
+  for (const [room, color] of [[bedroom, '#233e4b'], [living, '#233944'], [kitchen, '#294345'], [entry, '#263844']] as const) {
+    ctx.fillStyle = color;
+    ctx.fillRect(room.x, room.y, room.width, room.height);
+    ctx.fillStyle = '#d5e3e6';
+    ctx.textAlign = 'left';
+    ctx.font = '600 20px "Microsoft YaHei", sans-serif';
+    ctx.fillText(room.name, room.x + 22, room.y + 34);
+  }
+
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#91adbc';
+  ctx.lineWidth = 5;
+  const walls: CanvasPoint[][] = [
+    [[579, 428], [82, 428], [82, 48], [720, 48], [720, 428], [648, 428]],
+    [[82, 232], [289, 232]], [[350, 232], [528, 232]], [[587, 232], [720, 232]],
+    [[457, 48], [457, 297]], [[457, 363], [457, 428]],
+  ];
+  walls.forEach(wall => pathLine(ctx, wall));
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#84a6ac';
+  for (const [x, y, r, from, to] of [[350, 232, 61, Math.PI, Math.PI * 1.5], [587, 232, 59, Math.PI, Math.PI * 1.5], [457, 363, 66, -Math.PI / 2, 0], [648, 428, 69, Math.PI, Math.PI * 1.5]]) {
+    pathLine(ctx, [[x, y], [x + r * Math.cos(to), y + r * Math.sin(to)]]);
+    ctx.beginPath();
+    ctx.arc(x, y, r, from, to);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#6e939d';
+  ctx.fillStyle = '#4263754c';
+  for (const [x, y, width, height] of [[145, 105, 117, 80], [137, 341, 122, 45], [340, 278, 84, 34], [544, 101, 145, 37]]) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 4);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#c5d7dc';
+  ctx.font = '500 15px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('入户', 614, 454);
+}
+
 function drawRoutes(ctx: CanvasRenderingContext2D, points: Point[], circuits: Circuit[], selectedCircuit: string, palette: string[], glow: boolean) {
   const panel = points.find(point => point.type === 'panel');
   if (!panel) return;
@@ -190,6 +235,7 @@ export function renderPlan(canvas: HTMLCanvasElement, { layout, points, circuits
   const palette = paper ? printCircuitColors : circuitColors;
   drawGrid(ctx, hero, paper);
   if (layout === 'sample') drawApartment(ctx, paper);
+  if (layout === 'assignment') drawAssignmentApartment(ctx);
   if (showRoutes) drawRoutes(ctx, points, circuits, selectedCircuit, palette, hero && !paper);
   if (!hero) return;
 

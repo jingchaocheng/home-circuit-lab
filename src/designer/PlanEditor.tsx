@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
 import { Icon } from '../icons';
+import { assignmentRooms, roomAt, type AssignmentRoom } from './assignment';
 import { boundedPoint, circuitColors, deviceTypes, isDeviceType, planSize, type Design, type DeviceType, type Point, type Position } from './model';
 import { pathLine, renderPlan } from './plan';
 
@@ -44,6 +45,7 @@ export function PlanEditor({ design, tool, routeDraft, selectedPoint, selectedCi
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<Drag | null>(null);
   const [moving, setMoving] = useState<{ id: string; position: Position } | null>(null);
+  const [placementRoom, setPlacementRoom] = useState<AssignmentRoom>('living');
   const routePoint = routeDraft && design.points.find(point => point.id === routeDraft.id);
   const highlight = routePoint ? routePoint.circuit : selectedCircuit;
 
@@ -136,7 +138,14 @@ export function PlanEditor({ design, tool, routeDraft, selectedPoint, selectedCi
       onDelete(point.id);
     } else if (event.target === event.currentTarget && tool && activate) {
       event.preventDefault();
-      onPlace(tool, canvasCenter);
+      if (design.layout !== 'assignment') {
+        onPlace(tool, canvasCenter);
+      } else {
+        const room = assignmentRooms[placementRoom];
+        const spots = [0.5, 0.3, 0.7].flatMap(y => [0.5, 0.27, 0.73].map(x => boundedPoint(room.x + x * room.width, room.y + y * room.height)));
+        const spot = spots.find(candidate => design.points.every(item => Math.hypot(item.x - candidate.x, item.y - candidate.y) >= 48));
+        onPlace(tool, spot ?? spots[0]);
+      }
     }
   }
 
@@ -161,13 +170,14 @@ export function PlanEditor({ design, tool, routeDraft, selectedPoint, selectedCi
           const { x, y } = moving?.id === point.id ? moving.position : point;
           return <button type="button" key={point.id} data-point={point.id} className={`point-marker${muted ? ' muted' : ''}`}
             style={{ '--point-color': color, left: `${x / planSize.width * 100}%`, top: `${y / planSize.height * 100}%` } as CSSProperties}
-            aria-pressed={point.id === selectedPoint} aria-label={description} title={description}
+            aria-pressed={point.id === selectedPoint} aria-label={design.layout === 'assignment' ? `${description}，${roomAt({ x, y })?.name ?? '房间外'}` : description} title={description}
             onPointerDown={event => beginDrag(event, point)} onClick={event => { if (event.detail === 0 && !routeDraft) onSelect(point.id); }}>
             <Icon color={color} name={deviceTypes[point.type].icon} />
           </button>;
         })}</div>
       </div>
     </div>
-    <p className="canvas-help" id="canvas-help">点位可拖动。键盘可在画布中央放置点位，选中点位后可用方向键移动。</p>
+    {design.layout === 'assignment' && <label className="keyboard-room">键盘放置区域<select value={placementRoom} onChange={event => setPlacementRoom(event.currentTarget.value as AssignmentRoom)}>{Object.entries(assignmentRooms).map(([value, room]) => <option key={value} value={value}>{room.name}</option>)}</select></label>}
+    <p className="canvas-help" id="canvas-help">{design.layout === 'assignment' ? '选工具后，在画布上点击落点。用键盘时先选放置区域，再聚焦画布并按回车。方向键可移动选中的点位。' : '点位可拖动。键盘可在画布中央放置点位，选中点位后可用方向键移动。'}</p>
   </section>;
 }

@@ -15,9 +15,13 @@ export function WireExperiment({ gauge = false }: { gauge?: boolean }) {
   return <>
     <div className="wire-experiment">
       <div className="wire-model">
-        <div className="wire-caption"><span>{gauge ? '回路里一根导线的切面' : `单芯${stranded ? '多股' : '单股'} · 结构示意`}</span><strong>{name} · {area} mm²</strong></div>
+        <div className="wire-caption"><span>{gauge ? '剖开回路中的一根导线' : `单芯${stranded ? '多股' : '单股'}结构`}</span><strong>{name} · {area} mm²</strong></div>
         <WireDiagram material={material} area={area} stranded={stranded} />
       </div>
+      {gauge && <div className="wire-path" aria-label="模型的两段导线">
+        <strong>配电箱</strong><div className="wire-path-legs"><span>相线 L · {length} m</span><span>中性线 N · {length} m</span></div><strong>厨房电器</strong>
+        <p>单程 <b>{length} m</b>，两段导线合计 <b>{length * 2} m</b>，模型电流 <b>{current} A</b>。</p>
+      </div>}
       <div className="experiment-controls">
         {!gauge && <label className="control-field">导体材料<select value={material} onChange={event => setMaterial(event.currentTarget.value === 'aluminum' ? 'aluminum' : 'copper')}><option value="copper">铜</option><option value="aluminum">铝</option></select></label>}
         {!gauge && <label className="control-field">线芯结构<select value={stranded ? 'stranded' : 'solid'} onChange={event => setStranded(event.currentTarget.value === 'stranded')}><option value="solid">单芯单股</option><option value="stranded">单芯多股</option></select></label>}
@@ -26,18 +30,20 @@ export function WireExperiment({ gauge = false }: { gauge?: boolean }) {
         {gauge && <label className="control-field"><span>模型电流 <output>{current} A</output></span><input type="range" min="1" max="32" value={current} onChange={event => setCurrent(event.currentTarget.valueAsNumber)} /></label>}
       </div>
     </div>
+    {gauge && <div className="lab-controls"><button type="button" className="button light" onClick={() => { setArea(2.5); setLength(20); setCurrent(10); }}>恢复实验起点</button></div>}
     <div id="wire-results" className="experiment-results" aria-live="polite">{stats.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-    <p className="experiment-note">{gauge ? '按 20 °C 铜导体及纯电阻回路近似计算。图中只展示回路内一根线。数值用于比较趋势，实际选线要核验载流量和保护配合。' : '多股图以七股为例。两种视图均为结构示意。模型按 20 °C 典型电阻率计算，股数只改变示意图，未把绞合长度和制造公差计入电阻。'}</p>
+    <p className="experiment-note">{gauge ? '按 20 °C 铜导体及纯电阻回路近似计算。两段导线是长度示意，线条不表示交流电的瞬时方向。实际选线还要核验载流量和保护配合。' : '多股图以七股为例。两种视图均为结构示意。模型按 20 °C 典型电阻率计算，股数只改变示意图，未把绞合长度和制造公差计入电阻。'}</p>
   </>;
 }
 
 const panelParts = [
   { title: '进线开关', short: '总开关', area: '共同入口', description: '集中控制配电箱下游供电。符合住宅规范要求的进线开关具有隔离功能，能同时断开相线和中性线。' },
-  { title: '小型断路器 · MCB', short: 'MCB', area: '照明分路示例', description: '响应过负荷和短路。比如照明线路出现低阻抗故障，电流可能快速增大并触发过电流保护。普通 MCB 不检测剩余电流。' },
-  { title: '带过电流保护的剩余电流动作断路器 · RCBO', short: 'RCBO', area: '厨房插座示例', description: '在同一个器件内提供剩余电流、过负荷和短路保护。厨房分路的具体保护仍要按设计选型。' },
+  { title: '空气开关 · 小型断路器（MCB）', short: '空开 MCB', area: 'L1 · 照明示例', description: '响应过负荷和短路。比如照明线路出现低阻抗故障，电流可能快速增大并触发过电流保护。普通 MCB 不检测剩余电流。' },
+  { title: 'S1 · 普通插座的分路保护示例', short: '漏保 RCBO', area: 'S1 · 普通插座', description: '在这个箱体示意中，S1 用一台 RCBO 同时提供过电流和剩余电流保护。按户型图追踪，主卧与客厅插座都归这一路。' },
+  { title: 'K1 · 厨房的分路保护示例', short: '漏保 RCBO', area: 'K1 · 厨房专用', description: '厨房支路在这套示例中有自己的 RCBO，也同时具备过负荷、短路和剩余电流保护。给定同一类器件，使用的具体型号与参数仍要按现场设计核验。' },
   { title: '中性线端子排 · N', short: 'N 排', area: '', description: '用于中性线连接。中性线正常工作时可承载电流，带剩余电流保护的回路还要按电气设计处理各自的中性线。' },
   { title: '保护导体端子排 · PE', short: 'PE 排', area: '', description: '用于保护导体连接，维持保护接地连续性。' },
-  { title: '剩余电流动作断路器 · RCCB', short: '对照 RCCB', area: '', description: '检测流出和返回电流的差，达到动作条件时断开。没有内置过电流保护，需要与合适的保护装置配合。此项用于器件对照。' },
+  { title: '漏电保护器 · 剩余电流断路器（RCCB）', short: '对照漏保 RCCB', area: '', description: '检测流出和返回电流的差，达到动作条件时断开。没有内置过电流保护，需要与合适的保护装置配合。此项用于器件对照。' },
 ];
 
 export function PanelExperiment() {
@@ -45,10 +51,10 @@ export function PanelExperiment() {
   const selected = panelParts[active];
   return <>
     <div className="panel-experiment">
-      <div className="panel-case" role="group" aria-label="配电箱元件">{panelParts.slice(0, 5).map((part, index) => (
-        <button key={part.short} type="button" className={`panel-part part-${index}`} aria-label={part.short} aria-pressed={index === active} onClick={() => setActive(index)}><span className="breaker-detail" aria-hidden="true" /><strong>{part.short}</strong>{part.area && <small>{part.area}</small>}</button>
+      <div className="panel-case" role="group" aria-label="配电箱元件">{panelParts.slice(0, 6).map((part, index) => (
+        <button key={part.title} type="button" className={`panel-part part-${index}`} aria-label={`${part.short}${part.area ? `，${part.area}` : ''}`} aria-pressed={index === active} onClick={() => setActive(index)}><span className="breaker-detail" aria-hidden="true" /><strong>{part.short}</strong>{part.area && <small>{part.area}</small>}</button>
       ))}</div>
-      <div className="panel-reading"><div id="panel-details" className="experiment-detail" aria-live="polite"><h3>{selected.title}</h3><p>{selected.description}</p></div><button className="button light" type="button" aria-pressed={active === 5} onClick={() => setActive(5)}>对照 RCCB</button></div>
+      <div className="panel-reading"><div id="panel-details" className="experiment-detail" aria-live="polite"><h3>{selected.title}</h3><p>{selected.description}</p></div><button className="button light" type="button" aria-pressed={active === 6} onClick={() => setActive(6)}>{panelParts[6].short}</button></div>
     </div>
     <p className="experiment-note">图中只标出器件位置和功能。实际配电箱须按系统设计选型和安装。</p>
   </>;

@@ -12,18 +12,27 @@ function diagramText(ctx: CanvasRenderingContext2D, text: string, x: number, y: 
   ctx.fillText(text, x, y);
 }
 
+const loopExamples = {
+  lamp: { label: '电池小灯', source: '电池 · 直流', load: '小灯', on: '灯亮', off: '灯灭' },
+  motor: { label: '电池小电机', source: '电池 · 直流', load: '电机', on: '电机转动', off: '电机停转' },
+  home: { label: '家里的灯', source: '家庭 · 交流', load: '主卧灯', on: '灯亮', off: '灯灭' },
+} as const;
+
 export function LoopExperiment() {
+  const [example, setExample] = useState<keyof typeof loopExamples>('lamp');
   const [closed, setClosed] = useState(false);
   const [broken, setBroken] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const lit = closed && !broken;
-  const state = lit ? '灯亮，回路闭合' : !closed && broken ? '灯灭，开关和回程都有缺口' : !closed ? '灯灭，开关处断开' : '灯灭，回程导线断开';
+  const working = closed && !broken;
+  const circuit = loopExamples[example];
+  const reason = working ? '回路闭合' : !closed && broken ? '开关和回程都有缺口' : !closed ? '开关处断开' : '回程导线断开';
+  const state = `${working ? circuit.on : circuit.off}，${reason}`;
 
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, diagramWidth, diagramHeight);
-    ctx.strokeStyle = lit ? '#ffcf75' : '#8aa9bf';
+    ctx.strokeStyle = working ? '#ffcf75' : '#8aa9bf';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -35,24 +44,36 @@ export function LoopExperiment() {
     for (const x of [240, 291]) {
       ctx.beginPath(); ctx.arc(x, 58, 4, 0, 2 * Math.PI); ctx.stroke();
     }
-    pathLine(ctx, [[89, 105], [135, 105]]);
-    pathLine(ctx, [[98, 146], [126, 146]]);
+    if (example === 'home') {
+      ctx.beginPath();
+      ctx.arc(112, 125.5, 20.5, 0, 2 * Math.PI);
+      ctx.stroke();
+      diagramText(ctx, '~', 112, 132);
+    } else {
+      pathLine(ctx, [[89, 105], [135, 105]]);
+      pathLine(ctx, [[98, 146], [126, 146]]);
+      diagramText(ctx, '+', 152, 112);
+      diagramText(ctx, '−', 152, 152);
+    }
     ctx.beginPath();
     ctx.arc(526, 123, 24, 0, 2 * Math.PI);
-    if (lit) { ctx.fillStyle = '#ffcf7540'; ctx.fill(); }
+    if (working) { ctx.fillStyle = '#ffcf7540'; ctx.fill(); }
     ctx.stroke();
-    pathLine(ctx, [[510, 107], [542, 139]]);
-    pathLine(ctx, [[542, 107], [510, 139]]);
-    diagramText(ctx, '电池', 62, 130);
-    diagramText(ctx, '+', 152, 112);
-    diagramText(ctx, '−', 152, 152);
+    if (example === 'motor') {
+      diagramText(ctx, 'M', 526, 130, working ? '#ffdb87' : '#e2ebf5');
+    } else {
+      pathLine(ctx, [[510, 107], [542, 139]]);
+      pathLine(ctx, [[542, 107], [510, 139]]);
+    }
+    diagramText(ctx, circuit.source, 111, 224);
     diagramText(ctx, '开关', 265, 99);
-    diagramText(ctx, '灯', 577, 128, lit ? '#ffdb87' : '#e2ebf5');
+    diagramText(ctx, circuit.load, 585, 128, working ? '#ffdb87' : '#e2ebf5');
     diagramText(ctx, broken ? '回程断点' : '回程导线', 324, 224, broken ? '#feb2a0' : '#c6daea');
-  }, [closed, broken, lit]);
+  }, [closed, broken, working, circuit, example]);
 
   return <>
-    <canvas className="teaching-diagram" ref={canvas} width={diagramWidth} height={diagramHeight} role="img" aria-label={`低压电池、开关、灯和回程导线。${state}`} />
+    <div className="lab-controls loop-examples" role="group" aria-label="比较三种回路">{(Object.keys(loopExamples) as (keyof typeof loopExamples)[]).map(id => <button type="button" className="button light" key={id} aria-pressed={example === id} onClick={() => setExample(id)}>{loopExamples[id].label}</button>)}</div>
+    <canvas className="teaching-diagram" ref={canvas} width={diagramWidth} height={diagramHeight} role="img" aria-label={`${circuit.label}的简化回路。${state}`} />
     <div className="lab-controls"><button type="button" className="button dark" onClick={() => setClosed(!closed)}>{closed ? '断开开关' : '合上开关'}</button>
       <label className="check-label"><input type="checkbox" checked={broken} onChange={event => setBroken(event.currentTarget.checked)} />模拟回程断开</label></div>
     <p className="lab-reading" aria-live="polite">{state}</p>

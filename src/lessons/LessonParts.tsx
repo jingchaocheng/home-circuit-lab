@@ -18,6 +18,11 @@ const sources = [
   { label: '国家卫生健康委 · 触电与火灾应对', url: 'https://www.nhc.gov.cn/cms-search/downFiles/0114910a07bd4f71a68d1b22b4b6148f.pdf#page=53' },
   { label: '江苏消防 · 居家电气火灾预防', url: 'https://js.119.gov.cn/202311/35463ade55aa4cb185f79be3182b26de_c_3b534e7bb0db4cf8b867.html' },
   { label: 'OSHA · 触电伤害的影响因素', url: 'https://www.osha.gov/sites/default/files/2022-01/Electrical%20Hazards%20in%20Construction%20Student%20Workbook.pdf#page=6' },
+  { label: 'ABB · 保护器件与面板标记示例', url: 'https://library.e.abb.com/public/4ab8d7385ed246588e494f75063ea849/ABB_basic_Product_brochure_EN.pdf#page=10' },
+  { label: 'ABB · RCBO 的保护功能与测试按钮', url: 'https://new.abb.com/low-voltage/products/system-pro-m/residual-current-devices/rcbo/ds202cr' },
+  { label: 'MIT · 电池、负载与闭合回路', url: 'https://learn.illuminations.mit.edu/chapter/electronics' },
+  { label: 'Purdue · 电池与小电机模型', url: 'https://www.purdue.edu/hardware-store-science/wp-content/uploads/2021/08/21-Electromagnets-and-Motors_Module-Overview.pdf' },
+  { label: '国家发展改革委 · 供电营业规则', url: 'https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20347' },
 ];
 
 export function SourceLinks({ sourceIds, className }: { sourceIds?: number[]; className: string }) {

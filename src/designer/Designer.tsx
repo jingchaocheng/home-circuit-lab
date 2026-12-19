@@ -1,25 +1,35 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ChangeEvent, type Dispatch } from 'react';
 import { Icon } from '../icons';
 import { readStorage, writeStorage } from '../storage';
+import { AssignmentBrief, AssignmentWorksheet } from './AssignmentWorksheet';
 import { Inspector, type CircuitProperties, type PointProperties } from './Inspector';
 import { PlanEditor, toolMime, type RouteDraft } from './PlanEditor';
-import { circuitColors, deviceTypes, historyReducer, makeDesign, maxCircuits, maxPoints, maxWaypoints, validateDesign, type Design, type DesignHistory, type DeviceType, type Layout, type Point, type Position } from './model';
+import { circuitColors, deviceTypes, historyReducer, makeDesign, maxCircuits, maxPoints, maxWaypoints, validateDesign, type AssignmentNotes, type Design, type DesignHistory, type DeviceType, type HistoryAction, type Layout, type Point, type Position } from './model';
 
 const designKey = 'home-circuit-lab-design-v1';
+const assignmentKey = 'home-circuit-lab-assignment-v1';
 const devices = Object.keys(deviceTypes) as DeviceType[];
 const defaultCircuit: Partial<Record<DeviceType, string>> = { light: 'lighting', switch: 'lighting', socket: 'socket' };
 type Selection = { type: 'point' | 'circuit'; id: string } | null;
 
-function initializeHistory(): DesignHistory {
-  return { past: [], present: validateDesign(readStorage(designKey)) ?? makeDesign('sample'), future: [] };
+function initializeHistory(assignment: boolean): DesignHistory {
+  const saved = validateDesign(readStorage(assignment ? assignmentKey : designKey));
+  const present = saved && (saved.layout === 'assignment') === assignment ? saved : makeDesign(assignment ? 'assignment' : 'sample');
+  return { past: [], present, future: [] };
 }
 
 function newId(prefix: 'point' | 'circuit') {
   return `${prefix}-${crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`}`;
 }
 
-export function Designer({ hidden }: { hidden: boolean }) {
-  const [{ past, present: design, future }, dispatch] = useReducer(historyReducer, undefined, initializeHistory);
+export function Designer({ hidden, assignment }: { hidden: boolean; assignment: boolean }) {
+  const [freeHistory, dispatchFree] = useReducer(historyReducer, false, initializeHistory);
+  const [assignmentHistory, dispatchAssignment] = useReducer(historyReducer, true, initializeHistory);
+  return <DesignerWorkspace key={assignment ? 'assignment' : 'free'} hidden={hidden} assignment={assignment}
+    history={assignment ? assignmentHistory : freeHistory} dispatch={assignment ? dispatchAssignment : dispatchFree} />;
+}
+
+function DesignerWorkspace({ hidden, assignment, history: { past, present: design, future }, dispatch }: { hidden: boolean; assignment: boolean; history: DesignHistory; dispatch: Dispatch<HistoryAction> }) {
   const [selection, setSelection] = useState<Selection>(null);
   const [tool, setTool] = useState<DeviceType | null>(null);
   const [routeDraft, setRouteDraft] = useState<RouteDraft | null>(null);
@@ -33,7 +43,7 @@ export function Designer({ hidden }: { hidden: boolean }) {
   const selectedPoint = selection?.type === 'point' ? design.points.find(point => point.id === selection.id) : undefined;
   const selectedCircuit = selection?.type === 'circuit' ? design.circuits.find(circuit => circuit.id === selection.id) : undefined;
 
-  useEffect(() => { setSaved(writeStorage(designKey, design)); }, [design]);
+  useEffect(() => { setSaved(writeStorage(assignment ? assignmentKey : designKey, design)); }, [assignment, design]);
 
   useLayoutEffect(() => {
     const selector = pendingFocus.current;
@@ -130,6 +140,11 @@ export function Designer({ hidden }: { hidden: boolean }) {
     commit({ ...design, circuits: design.circuits.map(item => item.id === id ? { ...item, ...properties } : item) }, '已更新回路属性。');
   }
 
+  function saveNotes(notes: AssignmentNotes) {
+    if (design.assignmentNotes?.reason === notes.reason && design.assignmentNotes?.toVerify === notes.toVerify) return;
+    dispatch({ type: 'replace', design: { ...design, assignmentNotes: notes } });
+  }
+
   function deleteCircuit(id: string) {
     setSelection(null);
     pendingFocus.current = '#add-circuit';
@@ -181,7 +196,7 @@ export function Designer({ hidden }: { hidden: boolean }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = '家庭线路方案.json';
+    link.download = assignment ? '一室一厅独立作业.json' : '家庭线路方案.json';
     document.body.append(link);
     link.click();
     link.remove();
@@ -197,6 +212,10 @@ export function Designer({ hidden }: { hidden: boolean }) {
     try {
       const incoming = validateDesign(JSON.parse(await file.text()));
       if (!incoming) { setMessage('方案格式无效，请选择本设计器导出的 JSON 文件。'); return; }
+      if ((incoming.layout === 'assignment') !== assignment) {
+        setMessage(assignment ? '这是普通线路方案，请到「自由设计」导入。' : '这是一室一厅独立作业，请到「独立作业」导入。');
+        return;
+      }
       setSelection(null);
       setTool(null);
       commit(incoming, '已导入方案，可以撤销。');
@@ -210,11 +229,13 @@ export function Designer({ hidden }: { hidden: boolean }) {
     if (routeDraft) cancelRoute();
     else if (tool) cancelTool();
   }}>
-    <div className="designer-heading"><div><h1>家庭线路设计器</h1><p>在户型图上布置点位、划分回路。</p></div>
+    <div className="designer-heading"><div><h1>{assignment ? '一室一厅独立作业' : '家庭线路设计器'}</h1><p>{assignment ? '根据住户的需求，在新户型上画一份沟通草稿。' : '在户型图上布置点位、划分回路。'}</p></div>
       <div className="designer-actions"><button type="button" className="button light" onClick={() => importRef.current?.click()}><Icon name="upload" />导入</button><button type="button" className="button dark" onClick={exportDesign}><Icon name="download" />导出方案</button><input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importDesign} /></div>
     </div>
+    <nav className="designer-modes" aria-label="设计器模式"><a className="button light" href="#designer" aria-current={assignment ? undefined : 'page'}>自由设计</a><a className="button light" href="#assignment" aria-current={assignment ? 'page' : undefined}>独立作业</a>{assignment && <a className="text-link" href="#lesson-practice">返回第 10 课</a>}</nav>
+    {assignment && <AssignmentBrief />}
     <div className="workbench"><div className="design-toolbar">
-      <div className="toolbar-group"><label htmlFor="layout-picker">画布</label><select id="layout-picker" value={design.layout} onChange={event => switchLayout(event.currentTarget.value === 'blank' ? 'blank' : 'sample')}><option value="sample">两室一厅 · 示例</option><option value="blank">空白画布</option></select><button type="button" className="icon-button" title="重载当前模板" aria-label="重载当前模板" onClick={() => switchLayout(design.layout)}><Icon name="reset" /></button></div>
+      <div className="toolbar-group">{assignment ? <strong>一室一厅</strong> : <><label htmlFor="layout-picker">画布</label><select id="layout-picker" value={design.layout} onChange={event => switchLayout(event.currentTarget.value === 'blank' ? 'blank' : 'sample')}><option value="sample">两室一厅 · 示例</option><option value="blank">空白画布</option></select></>}<button type="button" className="icon-button" title="重载当前模板" aria-label="重载当前模板" onClick={() => switchLayout(design.layout)}><Icon name="reset" /></button></div>
       <div className="toolbar-group"><button type="button" className="icon-button" title="撤销" aria-label="撤销" disabled={Boolean(routeDraft) || !past.length} onClick={() => changeHistory('undo')}><Icon name="undo" /></button><button type="button" className="icon-button" title="重做" aria-label="重做" disabled={Boolean(routeDraft) || !future.length} onClick={() => changeHistory('redo')}><Icon name="redo" /></button><label className="check-label"><input type="checkbox" checked={showRoutes} disabled={Boolean(routeDraft)} onChange={event => setShowRoutes(event.currentTarget.checked)} />显示连线</label></div>
       <span className="save-status" role="status">{saved === null ? '' : saved ? '已自动保存到此浏览器' : '本地保存不可用，请导出方案'}</span>
     </div>
@@ -231,5 +252,6 @@ export function Designer({ hidden }: { hidden: boolean }) {
     </div>
     </div>
     <div className="design-bottom"><div id="design-feedback" className="design-feedback" aria-live="polite">{message}</div><p><Icon name="info" />连线用于表达回路归属和设想的走向，功率为设定值之和。实际布线和保护配置由专业人员核验。</p></div>
+    {assignment && <AssignmentWorksheet design={design} saveNotes={saveNotes} />}
   </div>;
 }

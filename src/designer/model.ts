@@ -12,17 +12,19 @@ export const deviceTypes = {
   appliance: { name: '电器', icon: 'bolt', watts: 1000 },
 } as const;
 
-export type Layout = 'sample' | 'blank';
+export type Layout = 'sample' | 'blank' | 'assignment';
 export type DeviceType = keyof typeof deviceTypes;
 export type Position = { x: number; y: number };
 export type Point = Position & { id: string; type: DeviceType; name: string; circuit: string; watts: number; waypoints?: Position[] };
 export type Circuit = { id: string; name: string; color: number };
-export type Design = { version: 1; layout: Layout; points: Point[]; circuits: Circuit[] };
+export type AssignmentNotes = { reason: string; toVerify: string };
+export const maxAssignmentNoteLength = 400;
+export type Design = { version: 1; layout: Layout; points: Point[]; circuits: Circuit[]; assignmentNotes?: AssignmentNotes };
 export type DesignHistory = { past: Design[]; present: Design; future: Design[] };
 export type HistoryAction = { type: 'replace'; design: Design } | { type: 'undo' } | { type: 'redo' };
 
 export function makeDesign(layout: Layout): Design {
-  if (layout === 'blank') return { version: 1, layout, circuits: [], points: [] };
+  if (layout !== 'sample') return { version: 1, layout, circuits: [], points: [] };
   return {
     version: 1, layout,
     circuits: [
@@ -67,7 +69,7 @@ export function isDeviceType(value: unknown): value is DeviceType {
 }
 
 export function validateDesign(input: unknown): Design | null {
-  if (!isRecord(input) || input.version !== 1 || (input.layout !== 'sample' && input.layout !== 'blank') || !Array.isArray(input.circuits) || !Array.isArray(input.points) || input.circuits.length > maxCircuits || input.points.length > maxPoints) return null;
+  if (!isRecord(input) || input.version !== 1 || (input.layout !== 'sample' && input.layout !== 'blank' && input.layout !== 'assignment') || !Array.isArray(input.circuits) || !Array.isArray(input.points) || input.circuits.length > maxCircuits || input.points.length > maxPoints) return null;
 
   const circuits: Circuit[] = [];
   const circuitIds = new Set<string>();
@@ -99,7 +101,13 @@ export function validateDesign(input: unknown): Design | null {
     pointIds.add(id);
   }
 
-  return { version: 1, layout: input.layout, points, circuits };
+  const design: Design = { version: 1, layout: input.layout, points, circuits };
+  if (input.layout === 'assignment' && input.assignmentNotes !== undefined) {
+    const notes = input.assignmentNotes;
+    if (!isRecord(notes) || typeof notes.reason !== 'string' || typeof notes.toVerify !== 'string' || notes.reason.length > maxAssignmentNoteLength || notes.toVerify.length > maxAssignmentNoteLength) return null;
+    design.assignmentNotes = { reason: notes.reason.trim(), toVerify: notes.toVerify.trim() };
+  }
+  return design;
 }
 
 export function historyReducer(history: DesignHistory, action: HistoryAction): DesignHistory {

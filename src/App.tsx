@@ -6,6 +6,7 @@ import { renderPlan } from './designer/plan';
 import { lessons, type Lesson } from './lessons/catalog';
 import { checkpoints } from './lessons/checkpoints';
 import { SourceLinks } from './lessons/LessonParts';
+import { HomeCase } from './lessons/HomeCase';
 import { readStorage, writeStorage } from './storage';
 
 const progressKey = 'home-circuit-lab-lessons-v2';
@@ -61,7 +62,7 @@ function Hero() {
     <div className="hero-copy">
       <p className="hero-kicker">家庭电路入门</p>
       <h1 id="hero-title">从一盏灯，<br />读懂家里的电</h1>
-      <p className="hero-intro">灯为什么会亮？厨房跳闸为什么不一定影响客厅？跟着十节实验，从一根线读到一套房。</p>
+      <p className="hero-intro">用同一套两室一厅学读图、认线和理解跳闸，最后换一套户型，独立画一份用电需求草图。</p>
       <div className="hero-actions"><a className="button dark" href="#lesson-loop">开始第一课</a><a className="text-link" href="#learn">查看课程目录</a></div>
     </div>
     <figure className="hero-diagram">
@@ -86,14 +87,14 @@ function Home({ completed }: { completed: ReadonlySet<string> }) {
 const courseGroups = [
   { title: '电路基础', description: '从闭合回路、电压和电流，学到功率、度电和三种导体。', items: lessons.slice(0, 4) },
   { title: '家里的线和配电箱', description: '学会看电线标签、理解选线和箱内主要器件。', items: lessons.slice(4, 7) },
-  { title: '故障与户型练习', description: '辨别该停用报修还是撤离求助，再到设计器里完成一个任务。', items: lessons.slice(7) },
+  { title: '报修与独立作业', description: '练习报修与安全判断，最后换一套户型独立画图。', items: lessons.slice(7) },
 ];
 
 function Learn({ completed, legacy }: { completed: ReadonlySet<string>; legacy: ReadonlySet<string> }) {
   const next = lessons.find(lesson => !completed.has(lesson.id));
   const pendingLegacy = [...legacy].filter(id => !completed.has(id)).length;
   return <div className="shell inner-view curriculum-view">
-    <div className="page-heading"><h1>家庭电路课程</h1><p>从闭合回路学到配电箱，最后做一次整屋分路练习。</p><div className="progress-line"><progress max={lessons.length} value={completed.size} aria-label="通过自测的课程数" /><span>已通过自测 {completed.size} / {lessons.length} 节</span></div>
+    <div className="page-heading"><h1>家庭电路课程</h1><p>十节课共用一套两室一厅案例。最后换一室一厅，检验能否独立画图。</p><div className="progress-line"><progress max={lessons.length} value={completed.size} aria-label="通过自测的课程数" /><span>已通过自测 {completed.size} / {lessons.length} 节</span></div>
       {pendingLegacy > 0 && <p className="legacy-progress">旧版已完成 {legacy.size} 节，其中 {pendingLegacy} 节还未通过新版自测。</p>}
       <div className="learn-actions"><a className="button dark" href={next ? `#lesson-${next.id}` : '#lesson-practice'}>{next ? completed.size ? `继续学习 · ${next.title}` : '开始第 1 课 · 灯为什么会亮' : '再做一次户型练习'}</a><a className="button light" href="#lesson-safety">查看用电安全课</a></div>
     </div>
@@ -145,9 +146,10 @@ function LessonPage({ lesson, completed, markDone }: { lesson: Lesson; completed
       <article className="lesson-article min-w-0">
         <header className="lesson-header"><p className="lesson-timing">预计 {lesson.time}</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
         <div className="lesson-goal"><strong>学习目标</strong><p>{lesson.goal}</p></div>
+        <HomeCase step={lesson.id} />
         <Content />
         <LessonQuiz lesson={lesson} done={completed.has(lesson.id)} markDone={markDone} />
-        <div className="lesson-end"><a className="text-link" href={previous ? `#lesson-${previous.id}` : '#learn'}>{previous ? `上一课 · ${previous.title}` : '返回课程目录'}</a><a className="button dark" href={next ? `#lesson-${next.id}` : '#designer'}>{next ? `下一课 · ${next.title}` : '去线路设计器练习'}</a></div>
+        <div className="lesson-end"><a className="text-link" href={previous ? `#lesson-${previous.id}` : '#learn'}>{previous ? `上一课 · ${previous.title}` : '返回课程目录'}</a><a className="button dark" href={next ? `#lesson-${next.id}` : '#assignment'}>{next ? `下一课 · ${next.title}` : '开始独立作业'}</a></div>
       </article>
     </div>
   </div>;
@@ -156,7 +158,8 @@ function LessonPage({ lesson, completed, markDone }: { lesson: Lesson; completed
 export function App() {
   const hash = useSyncExternalStore(subscribeToHash, hashPage);
   const lesson = lessons.find(item => hash === `lesson-${item.id}`);
-  const page = lesson || hash === 'learn' ? 'learn' : hash === 'designer' ? 'designer' : 'home';
+  const assignment = hash === 'assignment';
+  const page = lesson || hash === 'learn' ? 'learn' : hash === 'designer' || assignment ? 'designer' : 'home';
   const [completed, setCompleted] = useState(() => {
     const saved = readStorage(progressKey);
     return new Set<string>(Array.isArray(saved) ? saved.filter(id => lessons.some(item => item.id === id)) : []);
@@ -167,9 +170,9 @@ export function App() {
   });
   const content = useRef<HTMLElement>(null);
   useEffect(() => {
-    document.title = `${lesson?.title ?? titleByPage[page]} · 电路研习所`;
+    document.title = `${lesson?.title ?? (assignment ? '一室一厅独立作业' : titleByPage[page])} · 电路研习所`;
     window.scrollTo(0, 0);
-  }, [lesson, page]);
+  }, [assignment, lesson, page]);
 
   function markDone(id: string) {
     const updated = new Set([...completed, id]);
@@ -183,7 +186,7 @@ export function App() {
     <main id="content" ref={content} tabIndex={-1}>
       {page === 'home' && <Home completed={completed} />}
       {page === 'learn' && (lesson ? <LessonPage key={lesson.id} lesson={lesson} completed={completed} markDone={markDone} /> : <Learn completed={completed} legacy={legacy} />)}
-      <Designer hidden={page !== 'designer'} />
+      <Designer hidden={page !== 'designer'} assignment={assignment} />
     </main>
     <Footer />
   </>;
