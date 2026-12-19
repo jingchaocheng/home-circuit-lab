@@ -43,14 +43,14 @@ const panelParts = {
   kitchen: { title: 'K1 · 厨房的分路保护示例', short: '漏保 RCBO', area: 'K1 · 厨房专用', description: '厨房支路在这套示例中有自己的 RCBO，也同时具备过负荷、短路和剩余电流保护。给定同一类器件，使用的具体型号与参数仍要按现场设计核验。' },
   neutral: { title: '中性线端子排 · N', short: 'N 排', area: '', description: '用于中性线连接。中性线正常工作时可承载电流，带剩余电流保护的回路还要按电气设计处理各自的中性线。' },
   earth: { title: '保护导体端子排 · PE', short: 'PE 排', area: '', description: '用于保护导体连接，维持保护接地连续性。' },
-  rccb: { title: '漏电保护器 · 剩余电流断路器（RCCB）', short: '对照漏保 RCCB', area: '', description: '这是实拍照片里两台漏保的类型。它检测流出和返回电流的差，需要与过电流保护器件配合。课程示意中的 S1、K1 使用的是兼有两类保护的 RCBO。' },
+  rccb: { title: '漏电保护器 · 剩余电流断路器（RCCB）', short: '对照漏保 RCCB', area: '', description: '这是英国实拍照片里两台漏保的类型。它检测流出和返回电流的差，需要与过电流保护器件配合。课程示意中的 S1、K1 使用的是兼有两类保护的 RCBO。' },
 };
 
 export type PanelPart = keyof typeof panelParts;
 const schematicParts = ['main', 'mcb', 'sockets', 'kitchen', 'neutral', 'earth'] as const;
 
-export function PanelExperiment({ active, onSelect }: { active: PanelPart; onSelect: (part: PanelPart) => void }) {
-  const selected = panelParts[active];
+export function PanelExperiment({ active, onSelect }: { active: PanelPart | null; onSelect: (part: PanelPart) => void }) {
+  const selected = active ? panelParts[active] : { title: '示意图省略了这台设备', description: '示意图只列出本课要认识的器件。照片中的电源保护器另有用途，不能把它直接当成示意图中的漏保。' };
   return <>
     <div className="panel-experiment">
       <div className="panel-case" role="group" aria-label="配电箱元件示意">{schematicParts.map((id, index) => {

@@ -44,6 +44,10 @@ export const checkpoints: Record<string, readonly Checkpoint[]> = {
       feedback: ['3 是芯数，2.5 mm² 是每芯导体的标称截面积。', 'mm² 是面积，外径用 mm 表示。绝缘部分也不计入导体。', '回到横截面，先分清金属与绝缘，再看标称截面积描述哪一层。'] },
     { question: '手柄端子已经压紧，但外面还有一段裸铜。桌面练习里应该怎么判断？', choices: ['压紧了就可以', '拿胶带包住就算完成检查', '重新按端子标尺准备线头，检查裸铜和夹持位置'], correct: 2, reviewTarget: 'splice-workshop',
       feedback: ['夹紧只是其中一项。端子外的裸铜仍可能碰到相邻导体。', '胶带不能替代正确的线头长度和夹持。回到模型试着判断样本丙。', '长度合适时，铜芯在正确位置被夹紧，外侧不应留下裸露金属。'] },
+    { question: '只看到许多细铜丝共用一层绝缘，外皮印字看不清。现在能确认什么？', choices: ['型号一定是 BVR', '看到一芯内有多股', '每股都是一个线芯'], correct: 1, reviewTarget: 'review-strands',
+      feedback: ['其他型号也有绞合导体。型号要核对印字或合格证。', '对。股数看铜丝，芯数看独立绝缘，型号另外核对。', '一起进入同一层绝缘的细铜丝属于同一根导体。'] },
+    { question: '教学标签 RVV 3 × 1.5 mm² 里，白色外护套算第几芯？', choices: ['不计入芯数', '算作第三芯', '算作第四芯'], correct: 0, reviewTarget: 'review-sheath',
+      feedback: ['护套包在三根绝缘线芯外，每芯标称截面积为 1.5 mm²。', '三根线芯各有独立绝缘，再找找共同护套的位置。', '外护套是防护层，里面没有第四根导体。'] },
   ],
   gauge: [
     { question: '截面积和电流固定，把单程 20 m 改为 40 m，压降如何变化？', choices: ['减半', '保持不变', '约变为两倍'], correct: 2,
@@ -60,6 +64,8 @@ export const checkpoints: Record<string, readonly Checkpoint[]> = {
       feedback: ['额定电流在本例由 C16 里的 16 表示。再找带 IΔn 的标记。', '用电量通常以 kWh 表示。这里读的是保护器面板。', '30 mA 说的是剩余电流这一类量，16 A 则是器件的额定电流。'] },
     { question: 'K1 的 RCBO 跳闸，仅凭手柄位置能得出什么？', choices: ['能记录它处于跳闸位置，原因尚待检查', '一定是漏电', '一定是短路'], correct: 0, reviewTarget: 'protection-scenario',
       feedback: ['可以记录跳闸位置、失电范围和当时在用的设备，请电工排查。', 'RCBO 还提供过负荷和短路保护，单凭手柄位置无法区分。', '短路只是它可能响应的情况之一，还要结合其他检查结果。'] },
+    { question: '国内实拍右侧同时写着 SDX2-63 和 C16，哪条观察记录准确？', choices: ['额定电流是 63 A', '它一定管厨房插座', '额定电流是 16 A'], correct: 2, reviewTarget: 'review-c16',
+      feedback: ['SDX2-63 是型号。放大照片右侧，再找 C 后面的数字。', '照片中没有房间分路标签，无法由这两个标记确认用途。', 'C16 里的 16 表示额定电流。所管的房间仍要另查。'] },
   ],
   circuits: [
     { question: 'S1 上游仍正常供电，拔掉主卧插座上的设备。客厅设备会怎样？', choices: ['客厅设备仍可运行，上游总电流减少', '客厅设备也必须停机', '保护地线会承担主卧设备原来的工作电流'], correct: 0, reviewTarget: 'outlet-branch-lab',

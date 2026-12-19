@@ -19,6 +19,7 @@ function reviewList(): string[] {
 }
 function jumpTo(id: string) {
   const element = document.getElementById(id);
+  if (element?.hasAttribute('data-review-select')) element.click();
   element?.focus({ preventScroll: true });
   element?.scrollIntoView({ block: 'start' });
 }

@@ -49,3 +49,18 @@
   .supply-tree { padding-inline:5px; font-size:.78rem; }
   .path-options .button { padding:4px; }
 }
+
+.photo-switcher { margin: 12px 0; }
+.wire-observation { display:grid; grid-template-columns: 1.2fr 1fr; align-items:start; gap:16px; margin-bottom:22px; }
+.wire-observation p, .wire-labels p { margin:4px 0 10px; font-size:.94rem; color:var(--muted); }
+.wire-labels { margin-block:12px; border-bottom:1px solid var(--line); }
+.wire-labels > div { display:grid; grid-template-columns:clamp(64px,10vw,100px) 1fr; align-items:center; gap:14px; border-top:1px solid var(--line); padding:14px 0; }
+.wire-labels svg { width:100%; }
+.wire-labels code { color:var(--accent); font:600 .86rem/1.65 var(--mono); }
+.wire-labels p { margin-bottom:0; }
+@media (max-width:720px) {
+  .wire-observation { grid-template-columns:1fr; gap:10px; }
+  .wire-labels > div { align-items:start; gap:10px; }
+  .wire-labels svg { margin-top:5px; }
+  .photo-switcher .button { padding:7px 9px; font-size:.86rem; }
+}
