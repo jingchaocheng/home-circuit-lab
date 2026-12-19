@@ -78,6 +78,7 @@ export function VoltageCurrentExperiment() {
     </div>
     <dl className="experiment-results electrical-readings" aria-live="polite">
       <div><dt>电源两端</dt><dd>{voltage} V</dd></div>
+      <div><dt>开关两端</dt><dd>{closed ? 0 : voltage} V</dd></div>
       <div><dt>负载 A 两端</dt><dd>{loadVoltage} V</dd></div>
       <div><dt>A 支路电流</dt><dd>{currentLabel(branchA)}</dd></div>
       {parallel && <div><dt>B 支路电流</dt><dd>{currentLabel(branchB)}</dd></div>}

@@ -1,8 +1,17 @@
+import { NumberTask } from '../lessons/SkillsLab'
 import { Experiment, Notes } from '../lessons/LessonParts'
 import { PlanReading, ProtectionReading, ProtectionScenario } from '../lessons/CaseExercises'
 import { PanelPhotoComparison } from '../lessons/PanelPhotoComparison'
 
-<Notes title="从总开关一路读到一个房间">
+<Notes title="从总开关一路读到一个房间" sourceIds={[31]}>
+
+先从楼里的供电系统往家里看。电能表累计第 3 课算过的度数，总开关管下游整组供电，分路开关再分别管不同用途。下面只画本课涉及的部分，省略了上游保护等细节。
+
+<div className="supply-tree">
+  <strong>楼内供电 → 电能表 → 入户供电线路</strong>
+  <span>家居配电箱 · 总开关</span>
+  <div><span>L1 照明</span><span>S1 普通插座</span><span>K1 厨房</span></div>
+</div>
 
 配电箱是分组供电的起点。读图时先找**进线**和**总开关**，再顺着**分路保护器**找这一路服务的灯具或插座。也可以反过来，从一个插座找回箱门上对应的标签。
 
@@ -39,6 +48,8 @@ import { PanelPhotoComparison } from '../lessons/PanelPhotoComparison'
 </Notes>
 
 <ProtectionReading />
+
+<NumberTask id="panel" />
 
 <ProtectionScenario />
 

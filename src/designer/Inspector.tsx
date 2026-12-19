@@ -3,7 +3,7 @@ import { Icon } from '../icons';
 import { circuitColors, deviceTypes, formatPower, maxCircuits, type Circuit, type Design, type Point } from './model';
 import type { RouteDraft } from './PlanEditor';
 
-export type PointProperties = Pick<Point, 'name' | 'circuit' | 'watts'>;
+export type PointProperties = Pick<Point, 'name' | 'circuit' | 'watts' | 'controls'>;
 export type CircuitProperties = Pick<Circuit, 'name' | 'color'>;
 
 type Props = {
@@ -60,15 +60,23 @@ export function Inspector({ design, point, circuit, routeDraft, onMessage, onAdd
         <div className="route-actions"><button type="button" className="small-button filled" onClick={() => onFinishRoute()}>完成走向</button><button type="button" className="small-button" disabled={!routeDraft.waypoints.length} onClick={onRemoveWaypoint}>移除末点</button><button type="button" className="small-button" onClick={onCancelRoute}>取消</button></div>
       </> : point ? <>
         <h3>{deviceTypes[point.type].name}属性</h3>
-        <form key={JSON.stringify([point.id, point.name, point.circuit, point.watts])} id="point-form" onSubmit={event => {
+        <form key={JSON.stringify([point.id, point.name, point.circuit, point.watts, point.controls])} id="point-form" onSubmit={event => {
           const props = readProperties(event, onMessage);
           if (!props) return;
-          onSavePoint(point.id, { name: props.name, circuit: String(props.fields.get('circuit') ?? ''), watts: Number(props.fields.get('watts') ?? 0) });
+          onSavePoint(point.id, { name: props.name, circuit: String(props.fields.get('circuit') ?? ''), watts: Number(props.fields.get('watts') ?? 0), controls: point.type === 'switch' ? props.fields.getAll('controls').map(String) : undefined });
         }}>
           <label className="control-field">名称<input name="name" maxLength={32} defaultValue={point.name} required /></label>
           {point.type === 'panel' ? <p className="property-note">各回路线条从这里出发。</p> : <>
             <label className="control-field">所属回路<select name="circuit" defaultValue={point.circuit}><option value="">未分配</option>{design.circuits.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
             <label className="control-field">设定功率（W）<input name="watts" type="number" min="0" max="100000" step="any" defaultValue={point.watts} required /></label>
+            {point.type === 'switch' && <fieldset className="control-targets"><legend>这个开关控制哪些灯？</legend>
+              {!design.points.some(item => item.type === 'light') && <p>先放置灯具，再选控制目标。</p>}
+              {design.points.filter(item => item.type === 'light').map((item,i) => <label key={item.id} className="check-label">
+                <input type="checkbox" name="controls" value={item.id} defaultChecked={point.controls?.includes(item.id)} />{i+1} · {item.name}
+              </label>)}
+              <p className="property-note">先给灯起不同名称。选中开关时，虚线表示控制关系，不代表布线路径。</p>
+            </fieldset>}
+            {point.type === 'light' && <p className="property-note">控制它的开关 · {design.points.filter(item => item.controls?.includes(point.id)).map(item => item.name).join('、') || '尚未标注'}</p>}
           </>}
           <SaveActions label="删除点位" onDelete={() => onDeletePoint(point.id)} />
         </form>

@@ -58,12 +58,28 @@ export function PlanEditor({ design, tool, routeDraft, selectedPoint, selectedCi
       return point;
     });
     renderPlan(canvas, { ...design, points, selectedCircuit: highlight, showRoutes: showRoutes || Boolean(routePoint) });
+    const ctx = canvas.getContext('2d');
+    const selected = points.find(point => point.id === selectedPoint);
+    if (ctx && selected && !routeDraft) {
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#faf4d9';
+      for (const control of points) {
+        for (const id of control.controls ?? []) {
+          if (control !== selected && id !== selected.id) continue;
+          const target = points.find(point => point.id === id);
+          if (target) pathLine(ctx, [[control.x, control.y], [target.x, target.y]]);
+        }
+      }
+      ctx.restore();
+    }
     if (routeDraft && routePoint) {
       const ctx = canvas.getContext('2d');
       const circuit = design.circuits.find(item => item.id === routePoint.circuit);
       if (ctx && circuit) paintRouteDraft(ctx, routeDraft, circuitColors[circuit.color]);
     }
-  }, [design, highlight, moving, routeDraft, routePoint, showRoutes]);
+  }, [design, highlight, moving, routeDraft, routePoint, showRoutes, selectedPoint]);
 
   function coords(stage: HTMLDivElement, clientX: number, clientY: number) {
     const rect = stage.getBoundingClientRect();

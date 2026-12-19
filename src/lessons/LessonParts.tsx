@@ -32,6 +32,7 @@ const sources = [
   { label: '美的 · 案例挂机的专用电源要求', url: 'https://assets.midea.com/ImageStore/186043/instructions/927f7575d0e768b8e5f2091995fd624b.pdf#page=22' },
   { label: '天津市住宅设计标准 · 套内供电分路示例', url: 'https://zfcxjs.tj.gov.cn/sylm/gabsycs/xxbzgfgh/202407/W020240806366449720769.pdf#page=47' },
   { label: '美的 · 多联机的供电方式示例', url: 'https://assets.midea.com/ImageStore/192367/instructions/aff8a752768ce42c57440f50e322b17c.pdf#page=18' },
+  { label: '住宅项目规范 · 第 7.4 节与条文说明', url: 'https://gf.cabr-fire.com/article-70107.htm' },
 ];
 
 export function SourceLinks({ sourceIds, className }: { sourceIds?: number[]; className: string }) {
@@ -48,8 +49,8 @@ export function Experiment({ title, description, children }: { title: string; de
   </section>;
 }
 
-export function Notes({ title, sourceIds, children }: { title: string; sourceIds?: number[]; children: ReactNode }) {
-  return <section className="lesson-notes"><h2>{title}</h2><div className="lesson-copy">{children}</div>{sourceIds && <SourceLinks sourceIds={sourceIds} className="lesson-source" />}</section>;
+export function Notes({ title, sourceIds, children, id }: { title: string; id?: string; sourceIds?: number[]; children: ReactNode }) {
+  return <section className="lesson-notes" id={id} tabIndex={id ? -1 : undefined}><h2>{title}</h2><div className="lesson-copy">{children}</div>{sourceIds && <SourceLinks sourceIds={sourceIds} className="lesson-source" />}</section>;
 }
 
 export function TryIt({ steps }: { steps: string[] }) {

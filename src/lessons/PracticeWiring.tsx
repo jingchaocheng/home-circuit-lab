@@ -1,13 +1,15 @@
+import { recordSkill } from './skills';
+import { TaskTitle } from './SkillsLab';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { pathLine } from '../designer/plan';
 
 const lengths = {
-  short: { label: '剥短了', feedback: '重新准备线头。裸铜太短时，绝缘层可能进到夹持区，端子无法可靠夹住金属。' },
-  matched: { label: '按端子标尺准备', feedback: '模型通过检查。两根铜芯分别到位，金属没有露在端子外，小灯模型点亮。' },
-  long: { label: '剥长了', feedback: '重新准备线头。剥得过长，端子外会留出裸露金属，可能意外碰到相邻导体。' },
+  short: { label: '样本甲', feedback: '重新准备线头。裸铜太短时，绝缘层可能进到夹持区，端子无法可靠夹住金属。' },
+  matched: { label: '样本乙', feedback: '图中铜芯进入夹持区，端子外没有裸铜。机械牢固程度还要单独检查，不能靠亮灯判断。' },
+  long: { label: '样本丙', feedback: '重新准备线头。剥得过长，端子外会留出裸露金属，可能意外碰到相邻导体。' },
 };
 
-const spliceSteps = ['抬起手柄', '分别插入两根线', '压下手柄', '检查接头并试灯'];
+const spliceSteps = ['抬起手柄', '分别插入两根线', '压下手柄'];
 const spliceStates = [
   '模型电源断开。选好线头后，先抬起手柄。',
   '夹持口已打开。两根导线分别进入各自的孔。',
@@ -18,14 +20,23 @@ const spliceStates = [
 export function ConnectorWorkshop() {
   const [length, setLength] = useState<keyof typeof lengths>('matched');
   const [step, setStep] = useState(0);
-  const checked = step === spliceSteps.length;
+  const ready = step === spliceSteps.length;
+  const [judgment, setJudgment] = useState<keyof typeof lengths>();
+  const [found, setFound] = useState<string[]>([]);
+  const checked = ready && judgment !== undefined;
   const raised = step === 1 || step === 2;
   const placed = step >= 2;
-  const tested = checked && length === 'matched';
+  function judge(choice: keyof typeof lengths) {
+    setJudgment(choice);
+    if (choice !== length) return;
+    const next = [...new Set([...found, length])];
+    setFound(next);
+    if (next.length === 3) recordSkill('materials');
+  }
 
   return <section className="case-exercise" id="splice-workshop" tabIndex={-1} aria-labelledby="splice-title">
-    <h3 id="splice-title">模拟操作 · 用双孔手柄端子接起两段线</h3>
-    <p>这是电池小灯的一根断开的导线。两段线需要在同一个连接点导通，练习时其余线路已经搭好。用端子标尺准备线头，再从第一个动作开始。</p>
+    <TaskTitle id="materials" /><h3 id="splice-title">模拟操作 · 用双孔手柄端子接起两段线</h3>
+    <p>这是电池小灯的一根断开的导线。两段线需要在同一个连接点导通，练习时其余线路已经搭好。三个样本的裸铜长度不同。完成夹持后，观察橙色铜芯、蓝色绝缘层和压片的位置。全程保持模型断电。</p>
     <div className="splice-layout">
       <div className="splice-figure" data-raised={raised} data-placed={placed} data-length={length}>
         <div className="splice-drawing" role="img" aria-label={`双孔端子剖面示意。手柄${raised ? '抬起' : '压下'}，两根${lengths[length].label}的导线${placed ? '已插入' : '尚未插入'}。`}>
@@ -35,15 +46,17 @@ export function ConnectorWorkshop() {
         <p>两个夹口 · 同一个导电连接点</p>
       </div>
       <div className="splice-actions">
-        <label className="control-field">模型里的线头<select value={length} onChange={event => { setLength(event.currentTarget.value as keyof typeof lengths); setStep(0); }}>{Object.entries(lengths).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}</select></label>
+        <label className="control-field">模型里的线头<select value={length} onChange={event => { setLength(event.currentTarget.value as keyof typeof lengths); setStep(0); setJudgment(undefined); }}>{Object.entries(lengths).map(([id, option]) => <option key={id} value={id}>{option.label}{found.includes(id) && " ✓"}</option>)}</select></label>
         <ol>{spliceSteps.map((label, index) => <li key={label}><button type="button" className={`button ${step === index ? 'dark' : 'light'}`} disabled={step !== index} onClick={() => setStep(index + 1)}>{label}{step > index && <span aria-label="已完成">✓</span>}</button></li>)}</ol>
-        <button type="button" className="text-link splice-reset" onClick={() => setStep(0)}>重新练习</button>
+        <button type="button" className="text-link splice-reset" onClick={() => { setStep(0); setJudgment(undefined); }}>重新练习</button>
       </div>
     </div>
+    {ready && <div className="lab-controls">{(['short','matched','long'] as const).map((choice, i) => <button key={choice} className="button light" aria-pressed={judgment === choice} onClick={() => judge(choice)}>{['绝缘进入夹持区','铜芯位置合适','端子外有裸铜'][i]}</button>)}</div>}
     <div className="experiment-detail wiring-result" aria-live="polite">
-      <strong>{tested ? '小灯已亮' : '小灯未亮'}</strong><p>{checked ? lengths[length].feedback : spliceStates[step]}</p>
+      <strong>{!checked ? '模型保持断电' : length === 'matched' ? '外观符合示例' : '检查未通过，保持断电'}</strong>
+      <p>{checked ? (judgment === length ? '判断正确。' : '再看一遍图。') + lengths[length].feedback : spliceStates[step]}</p>
     </div>
-    <p className="experiment-note">你可以换成“剥短了”或“剥长了”重试。网页检查用来认识夹持位置和裸铜范围。</p>
+    <p className="experiment-note">已辨认 {found.length} / 3。{found.length < 3 ? '切换上方样本，找齐三种情况。' : '三种情况都找到了。'}</p>
   </section>;
 }
 

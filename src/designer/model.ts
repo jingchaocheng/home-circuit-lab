@@ -15,7 +15,7 @@ export const deviceTypes = {
 export type Layout = 'sample' | 'blank' | 'assignment';
 export type DeviceType = keyof typeof deviceTypes;
 export type Position = { x: number; y: number };
-export type Point = Position & { id: string; type: DeviceType; name: string; circuit: string; watts: number; waypoints?: Position[] };
+export type Point = Position & { id: string; type: DeviceType; name: string; circuit: string; watts: number; controls?: string[]; waypoints?: Position[] };
 export type Circuit = { id: string; name: string; color: number };
 export type AssignmentNotes = { reason: string; toVerify: string };
 export const maxAssignmentNoteLength = 400;
@@ -97,10 +97,15 @@ export function validateDesign(input: unknown): Design | null {
       if (!Array.isArray(waypoints) || waypoints.length > maxWaypoints || !waypoints.every(validPosition)) return null;
       if (waypoints.length) point.waypoints = waypoints.map(({ x, y }) => ({ x, y }));
     }
+    if (item.controls !== undefined) {
+      if (type !== 'switch' || !Array.isArray(item.controls) || item.controls.length > maxPoints || !item.controls.every(validId)) return null;
+      if (item.controls.length) point.controls = [...new Set(item.controls)];
+    }
     points.push(point);
     pointIds.add(id);
   }
 
+  if (points.some(point => point.controls?.some(id => !points.some(target => target.id === id && target.type === 'light')))) return null;
   const design: Design = { version: 1, layout: input.layout, points, circuits };
   if (input.layout === 'assignment' && input.assignmentNotes !== undefined) {
     const notes = input.assignmentNotes;

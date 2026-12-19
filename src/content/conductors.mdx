@@ -1,9 +1,10 @@
+import { LightingLab } from '../lessons/SkillsLab'
 import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
 import { ConductorExperiment } from '../lessons/BeginnerLabs'
 
 <Notes title="把家电的工作路径和保护路径分开看">
 
-第一课的灯有去程和回程。在这张单相家电简图里，正常工作电流经过 **L 和 N**。家中是交流电，图中不画固定方向的电流箭头。
+第一课的灯有去程和回程。户型图里的 K1 用一条线表示厨房这组设备的供电归属。放大其中一台电器，就能看到不同导体。示意图里，导线穿过外壳边框只表示进入设备，连到外壳的保护线和故障点另有标识。在这张单相家电简图里，正常工作电流经过 **L 和 N**。家中是交流电，图中不画固定方向的电流箭头。
 
 - **L，相线**，俗称火线，是正常工作回路的一部分。
 - **N，中性线**，俗称零线，也属于工作回路，正常时可能有电流。
@@ -21,3 +22,5 @@ import { ConductorExperiment } from '../lessons/BeginnerLabs'
 绝缘故障时，PE 为某些故障提供预期保护路径，以便配套的保护措施发挥作用。实际线路依供电接地系统而定。灯灭、线的颜色、俗称里的“零”都不足以判断一根线能不能碰。N 和 PE 各有职责，交由专业人员按系统核验。
 
 </Notes>
+
+<LightingLab />

@@ -1,3 +1,4 @@
+import { NumberTask } from '../lessons/SkillsLab'
 import { Experiment, Notes, TryIt } from '../lessons/LessonParts'
 import { VoltageCurrentExperiment } from '../lessons/ElectricalLabs'
 
@@ -12,7 +13,7 @@ import { VoltageCurrentExperiment } from '../lessons/ElectricalLabs'
 </Notes>
 
 <Experiment title="在低压模型里改一个量，观察另一个量" description="这是理想直流模型，虚拟表读数用于理解原理。线条高亮只用来区分图上的状态。">
-  <TryIt steps={['保持开关断开，比较电源两端的电压和支路 A 的电流。', '合上开关，把 6 V 改成 12 V。保持 A 为 300 Ω，看电流如何变化。', '把电源调回 6 V，把 A 从 300 Ω 改成 600 Ω。验证电流是否减半。', '恢复 A 为 300 Ω，勾选并联 B。比较 A、B 和电源总电流。']} />
+  <TryIt steps={['保持开关断开，比较电源、开关和负载两端的电压。断开的开关两端有电压时，A 支路有电流吗？', '合上开关，把 6 V 改成 12 V。保持 A 为 300 Ω，看电流如何变化。', '把电源调回 6 V，把 A 从 300 Ω 改成 600 Ω。验证电流是否减半。', '恢复 A 为 300 Ω，勾选并联 B。比较 A、B 和电源总电流。']} />
   <VoltageCurrentExperiment />
 </Experiment>
 
@@ -31,3 +32,5 @@ $$
 回想上一课的电池小电机。用同一块电池时，电源标称的伏特数可能一样，灯和电机的工作电流却可能不同。负载的性质会影响实际电流，电机启动时的电流还可能和正常转动时不同。这一课用固定电阻帮助理解变量关系。
 
 </Notes>
+
+<NumberTask id="voltage" />

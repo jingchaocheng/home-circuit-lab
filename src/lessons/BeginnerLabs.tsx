@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { courseHome } from './HomeCase';
 import { makeDesign } from '../designer/model';
 import { pathLine, renderPlan } from '../designer/plan';
 
@@ -99,7 +100,7 @@ export function QuantityExperiment() {
   return <>
     <div className="lab-controls" role="group" aria-label="加载用电例子"><button type="button" className="button light" onClick={() => applyExample(10, '600')}>灯开 10 小时</button><button type="button" className="button light" onClick={() => applyExample(1000, '6')}>电热器开 6 分钟</button></div>
     <div className="lab-controls electrical-controls">
-      <label className="control-field">用电器<select value={power} onChange={event => setPower(Number(event.currentTarget.value))}><option value={10}>10 W 灯</option><option value={1000}>1000 W 电热器</option><option value={1800}>1800 W 电水壶</option></select></label>
+      <label className="control-field">用电器<select value={power} onChange={event => setPower(Number(event.currentTarget.value))}>{courseHome.points.filter(point => point.id === 'light-3' || point.id === 'appliance-1').map(point => <option key={point.id} value={point.watts}>{point.watts} W {point.name}（案例）</option>)}<option value={10}>10 W 灯</option><option value={1000}>1000 W 电热器</option><option value={1800}>1800 W 电水壶</option></select></label>
       <label className="control-field">运行时间（分钟）<input type="number" min="0" max="1440" step="1" value={minutes} onChange={event => setMinutes(event.currentTarget.value)} /></label>
       <label className="control-field">功率因数（假设）<select value={factor} onChange={event => setFactor(Number(event.currentTarget.value))}><option value={1}>1.0 · 简化模型</option><option value={0.8}>0.8 · 比较电流</option></select></label>
     </div>

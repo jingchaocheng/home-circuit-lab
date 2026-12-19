@@ -4,7 +4,7 @@ import { RepairReport } from '../lessons/CaseExercises'
 import { OutletBranching } from '../lessons/PracticeWiring'
 import { AirConditionerCase } from '../lessons/AirConditionerCase'
 
-<Notes title="一条插座回路，怎样分给两个插座" sourceIds={[9,25]}>
+<Notes id="outlets" title="一条插座回路，怎样分给两个插座" sourceIds={[9,25]}>
 
 在这套两室一厅里，主卧插座和客厅插座都归 **S1 普通插座回路**。“从一处供电分出去”通常说的是共用同一条回路。每个插座都跨在同一对供电导体之间，各自的电器形成独立支路，这就叫**并联**。两个用电设备可以独立插拔，共用上游导线和保护器会承担同时运行的负荷。
 
@@ -12,7 +12,7 @@ import { AirConditionerCase } from '../lessons/AirConditionerCase'
 
 <OutletBranching />
 
-<Notes title="看实体分支时，要数清三组导体" sourceIds={[24,25,26]}>
+<Notes id="terminal-groups" title="看实体分支时，要数清三组导体" sourceIds={[24,25,26]}>
 
 图纸上画一根线，常是在说“这些插座属于 S1”。看实物时，要把相线 **L**、中性线 **N**、保护导体 **PE** 分开识读。以接线盒里的分支关系为例：
 
@@ -28,7 +28,9 @@ import { AirConditionerCase } from '../lessons/AirConditionerCase'
 
 </Notes>
 
-<Notes title="主卧要装空调，为什么另画一路" sourceIds={[27,28,29,30]}>
+<Notes id="cooling" title="主卧要装空调，为什么另画一路" sourceIds={[31,27,28,29,30]}>
+
+先看住宅分路要求。在适用 GB 55038-2025 的住宅项目中，第 7.4.4 条要求照明、空调电源插座、厨房插座和其他房间插座等分别设置回路。电热水器等额定功率达到 2 kW 的设备还涉及单独供电要求。分路类别和一套房最终有多少条回路是两个问题。
 
 普通插座可以按设计共用 S1。空调需要按具体型号核对专用供电要求。本例从配电箱单独标出 **AC1 主卧空调回路**，与 S1 分开。天津住宅设计标准也以空调电源插座、一般插座与照明分路为例。实际有几路、每路供哪些设备，要结合设备说明和当地设计要求。
 
@@ -40,7 +42,7 @@ import { AirConditionerCase } from '../lessons/AirConditionerCase'
 
 <AirConditionerCase />
 
-<Notes title="遇到跳闸，先分清三类现象">
+<Notes id="faults" title="遇到跳闸，先分清三类现象">
 
 - **过负荷**。正常工作路径还在，一起工作的负载让电流持续超过正常条件。
 - **短路**。绝缘故障等原因形成一条电阻很小的异常通路，电流可能很大。

@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from './icons';
-import { Designer } from './designer/Designer';
+import { reviewAssignment } from './designer/assignment';
+import { validateDesign } from './designer/model';
+import { useSkills, tasks } from './lessons/skills';
+import { Designer, assignmentKey } from './designer/Designer';
 import { makeDesign } from './designer/model';
 import { renderPlan } from './designer/plan';
 import { lessons, type Lesson } from './lessons/catalog';
@@ -9,6 +12,16 @@ import { SourceLinks } from './lessons/LessonParts';
 import { HomeCase } from './lessons/HomeCase';
 import { readStorage, writeStorage } from './storage';
 
+const reviewKey = 'home-circuit-review-v1';
+function reviewList(): string[] {
+  const raw = readStorage(reviewKey);
+  return Array.isArray(raw) ? raw.filter(item => typeof item === 'string') : [];
+}
+function jumpTo(id: string) {
+  const element = document.getElementById(id);
+  element?.focus({ preventScroll: true });
+  element?.scrollIntoView({ block: 'start' });
+}
 const progressKey = 'home-circuit-lab-lessons-v2';
 const legacyProgressKey = 'home-circuit-lab-lessons-v1';
 const nav = [ ['home', '首页'], ['learn', '学习教程'], ['designer', '线路设计器'] ] as const;
@@ -91,10 +104,24 @@ const courseGroups = [
 ];
 
 function Learn({ completed, legacy }: { completed: ReadonlySet<string>; legacy: ReadonlySet<string> }) {
+  const skills = useSkills();
+  const assignment = validateDesign(readStorage(assignmentKey));
+  const finished = assignment?.layout === 'assignment' && !reviewAssignment(assignment).length;
+  const retry = reviewList();
   const next = lessons.find(lesson => !completed.has(lesson.id));
   const pendingLegacy = [...legacy].filter(id => !completed.has(id)).length;
   return <div className="shell inner-view curriculum-view">
     <div className="page-heading"><h1>家庭电路课程</h1><p>十节课共用一套两室一厅案例。最后换一室一厅，检验能否独立画图。</p><div className="progress-line"><progress max={lessons.length} value={completed.size} aria-label="通过自测的课程数" /><span>已通过自测 {completed.size} / {lessons.length} 节</span></div>
+      <div className="course-tasks">
+        <details><summary>独立练习 {skills.size} / {lessons.length} 项</summary>
+          {lessons.map(lesson => <a key={lesson.id} className="text-link" href={'#lesson-' + lesson.id}>{skills.has(lesson.id) ? '✓' : lessonNumber(lesson)}　{tasks[lesson.id]}</a>)}
+        </details>
+        <a className="text-link" href="#assignment">一室一厅草图 · {finished ? '分组检查通过' : assignment?.points.length ? '待补齐' : '未开始'}</a>
+      </div>
+      {retry.length > 0 && <details className="review-list"><summary>错题回顾 · {retry.length} 题待重试</summary>
+        {lessons.map(item => checkpoints[item.id].map((question,i) => retry.includes(item.id + '-' + i) &&
+          <a key={item.id + i} className="text-link" href={`#lesson-${item.id}/q${i}`}>{lessonNumber(item)}　{question.question}</a>))}
+      </details>}
       {pendingLegacy > 0 && <p className="legacy-progress">旧版已完成 {legacy.size} 节，其中 {pendingLegacy} 节还未通过新版自测。</p>}
       <div className="learn-actions"><a className="button dark" href={next ? `#lesson-${next.id}` : '#lesson-practice'}>{next ? completed.size ? `继续学习 · ${next.title}` : '开始第 1 课 · 灯为什么会亮' : '再做一次户型练习'}</a><a className="button light" href="#lesson-safety">查看用电安全课</a></div>
     </div>
@@ -108,11 +135,17 @@ function LessonQuiz({ lesson, done, markDone }: { lesson: Lesson; done: boolean;
   const [saveFailed, setSaveFailed] = useState(false);
   const questions = checkpoints[lesson.id];
   const allCorrect = questions.every(({ correct }, index) => answers[index] === correct);
-  const retryQuestion = questions.find(({ correct }, index) => answers[index] !== undefined && answers[index] !== correct);
+  const [returnIndex, setReturnIndex] = useState<number>();
 
   function answerQuestion(index: number, option: number) {
     const next = { ...answers, [index]: option };
     setAnswers(next);
+    const pending = new Set(reviewList());
+    const key = lesson.id + '-' + index;
+    if (option === questions[index].correct) pending.delete(key);
+    else pending.add(key);
+    writeStorage(reviewKey, [...pending]);
+    if (returnIndex === index) setReturnIndex(undefined);
     if (questions.every(({ correct }, question) => next[question] === correct)) setSaveFailed(!markDone(lesson.id));
   }
 
@@ -120,17 +153,17 @@ function LessonQuiz({ lesson, done, markDone }: { lesson: Lesson; done: boolean;
     <h2>用新情境检查理解</h2><p>每题选一个答案。全部答对会记为通过自测。</p>
     {questions.map(({ question, choices, correct, feedback }, index) => {
       const answer = answers[index];
-      return <fieldset className="quiz-item" key={question}><legend>{index + 1}. {question}</legend>
+      return <fieldset tabIndex={-1} id={`q${index}`} className="quiz-item" key={question}><legend>{index + 1}. {question}</legend>
         <div className="quiz-options">{choices.map((choice, option) => <button type="button" className={`button light${answer === option ? (answer === correct ? ' answer-correct' : ' answer-retry') : ''}`} aria-pressed={answer === option} key={choice} onClick={() => answerQuestion(index, option)}>{choice}</button>)}</div>
         <div aria-live="polite">{answer !== undefined && <p className={`quiz-feedback ${answer === correct ? 'correct' : 'retry'}`}>{answer === correct ? '答对了。' : '再想一步。'}{feedback[answer]}</p>}</div>
+        {answer !== undefined && answer !== correct && <button type="button" className="text-link revisit" onClick={() => {
+          setReturnIndex(index);
+          jumpTo(questions[index].reviewTarget ?? 'lesson-experiment');
+        }}>回看相关内容 ↑</button>}
       </fieldset>;
     })}
     <div className="quiz-summary" aria-live="polite">{allCorrect ? `本节自测通过。${saveFailed ? ' 浏览器暂时无法保存进度。' : ''}` : done ? '此前已通过本节自测。' : ''}</div>
-    {retryQuestion && <button type="button" className="button light" onClick={() => {
-      const experiment = document.getElementById(retryQuestion.reviewTarget ?? 'lesson-experiment');
-      experiment?.focus({ preventScroll: true });
-      experiment?.scrollIntoView({ block: 'start' });
-    }}>回到实验验证</button>}
+    {returnIndex !== undefined && <button className="button dark return-question" onClick={() => { jumpTo('q' + returnIndex); setReturnIndex(undefined); }}>回到第 {returnIndex + 1} 题 ↓</button>}
   </section>;
 }
 
@@ -148,6 +181,7 @@ function LessonPage({ lesson, completed, markDone }: { lesson: Lesson; completed
         <header className="lesson-header"><p className="lesson-timing">预计 {lesson.time}</p><h1>{lesson.title}</h1><p>{lesson.summary}</p></header>
         <div className="lesson-goal"><strong>学习目标</strong><p>{lesson.goal}</p></div>
         <HomeCase step={lesson.id} />
+        {lesson.id === 'circuits' && <nav aria-label="本课小节" className="lab-controls">{['插座分支','主卧空调','跳闸与报修'].map((name,i) => <button className="button light" key={name} onClick={() => jumpTo(['outlets','cooling','faults'][i])}>{i+1}　{name}</button>)}</nav>}
         <Content />
         <LessonQuiz lesson={lesson} done={completed.has(lesson.id)} markDone={markDone} />
         <div className="lesson-end"><a className="text-link" href={previous ? `#lesson-${previous.id}` : '#learn'}>{previous ? `上一课 · ${previous.title}` : '返回课程目录'}</a><a className="button dark" href={next ? `#lesson-${next.id}` : '#assignment'}>{next ? `下一课 · ${next.title}` : '开始独立作业'}</a></div>
@@ -158,9 +192,11 @@ function LessonPage({ lesson, completed, markDone }: { lesson: Lesson; completed
 
 export function App() {
   const hash = useSyncExternalStore(subscribeToHash, hashPage);
-  const lesson = lessons.find(item => hash === `lesson-${item.id}`);
+  const [route, question] = hash.split('/');
+  const guided = route === 'guided';
+  const lesson = lessons.find(item => route === `lesson-${item.id}`);
   const assignment = hash === 'assignment';
-  const page = lesson || hash === 'learn' ? 'learn' : hash === 'designer' || assignment ? 'designer' : 'home';
+  const page = lesson || hash === 'learn' ? 'learn' : hash === 'designer' || assignment || guided ? 'designer' : 'home';
   const [completed, setCompleted] = useState(() => {
     const saved = readStorage(progressKey);
     return new Set<string>(Array.isArray(saved) ? saved.filter(id => lessons.some(item => item.id === id)) : []);
@@ -171,9 +207,10 @@ export function App() {
   });
   const content = useRef<HTMLElement>(null);
   useEffect(() => {
-    document.title = `${lesson?.title ?? (assignment ? '一室一厅独立作业' : titleByPage[page])} · 电路研习所`;
-    window.scrollTo(0, 0);
-  }, [assignment, lesson, page]);
+    document.title = `${lesson?.title ?? (guided ? '主卧带练' : assignment ? '一室一厅独立作业' : titleByPage[page])} · 电路研习所`;
+    if (lesson && question && /^q\d+$/.test(question)) jumpTo(question);
+    else window.scrollTo(0, 0);
+  }, [assignment, guided, lesson, page, question]);
 
   function markDone(id: string) {
     const updated = new Set([...completed, id]);
@@ -187,7 +224,7 @@ export function App() {
     <main id="content" ref={content} tabIndex={-1}>
       {page === 'home' && <Home completed={completed} />}
       {page === 'learn' && (lesson ? <LessonPage key={lesson.id} lesson={lesson} completed={completed} markDone={markDone} /> : <Learn completed={completed} legacy={legacy} />)}
-      <Designer hidden={page !== 'designer'} assignment={assignment} />
+      <Designer guided={guided} hidden={page !== 'designer'} assignment={assignment} />
     </main>
     <Footer />
   </>;

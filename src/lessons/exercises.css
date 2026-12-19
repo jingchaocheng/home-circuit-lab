@@ -1,0 +1,51 @@
+.control-targets { margin:10px 0; border:1px solid var(--line); padding:8px; font-size:.88rem; min-width:0; }
+.control-targets label { margin-block:4px; overflow-wrap:anywhere; }
+.course-tasks { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:flex-start; margin-block:12px; }
+.course-tasks summary, .review-list summary { cursor:pointer; font-weight:700; color:var(--brand); }
+.course-tasks details a, .review-list a { display:block; padding-top:6px; }
+.review-list { margin-block:14px; border-left:3px solid var(--accent); padding-left:14px; }
+.lesson-article [tabindex="-1"] { scroll-margin-top:20px; }
+.revisit { background:none; border:none; padding:6px 0; }
+.return-question { position:fixed; right:20px; bottom:16px; z-index:8; box-shadow:0 3px 10px #11271b24; }
+.numeric-task input { max-width:112px; }
+.path-options, .fit-values, .supply-tree > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0; }
+.path-options .button { padding:8px; display:flex; flex-direction:column; }
+.path-options .button[aria-pressed="true"] { border-color:var(--brand); background:var(--wash); }
+.path-options svg { width:100%; max-width:180px; }
+.fit-values { gap:1px; background:var(--line); border:1px solid var(--line); }
+.fit-values div { position:relative; text-align:center; display:flex; flex-direction:column; justify-content:space-between; padding:14px 10px; background:var(--wash); color:var(--brand); font-size:.88rem; }
+.fit-values div+div::before { content:"≤"; color:var(--muted); background:var(--white); position:absolute; left:-10px; bottom:14px; width:20px; }
+.fit-values strong { font:700 1.2rem/1.3 var(--mono); margin-top:6px; }
+.supply-tree { background:var(--wash); padding:14px; margin-block:14px; text-align:center; font-size:.9rem; color:var(--brand-deep); }
+.supply-tree > span { display:block; width:fit-content; margin:20px auto; padding:6px 14px; background:var(--brand); color:var(--white); position:relative; }
+.supply-tree > span::before, .supply-tree > span::after { content:""; position:absolute; left:50%; width:1px; height:17px; background:var(--brand); bottom:100%; }
+.supply-tree > span::after { top:100%; height:11px; }
+.supply-tree > div { margin-bottom:0; position:relative; }
+.supply-tree > div::before { content:""; position:absolute; height:10px; left:calc(100% / 6 - 3px);right:calc(100% / 6 - 3px);top:-10px;border:1px solid var(--brand); border-bottom:0; }
+.supply-tree > div span { padding:6px; background:var(--white); border:1px solid var(--line); }
+.supply-tree > div span:nth-child(2)::before { content:""; position:absolute; left:50%; height:10px; width:1px; top:-10px; background:var(--brand); }
+.switch-room { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; background:var(--canvas); padding:24px clamp(10px,4vw,36px); color:#e7eee4; margin-block:14px; border-radius:3px; }
+.switch-room button, .bed-label { width:62px; padding:8px 0; border:1px solid #9db8ac; background:#28443c; color:white; text-align:center; border-radius:4px; }
+.switch-room button span { display:block; font-size:.76rem; color:#dbeae0; }
+.switch-room button::before { content:"";display:block; width:18px; height:26px; border-radius:3px; margin:2px auto 6px; background:linear-gradient(#c1d4d1 46%,#829a99 48%,#f8fff9 56%); }
+.switch-room button[aria-pressed="true"]::before { transform:rotate(180deg); }
+.bed-label { background:none; opacity:.62; border-style:dotted; }
+.lights { display:flex; justify-content:center; gap:12px; text-align:center; font-size:.9rem; position:relative; }
+.lights::before { content:""; position:absolute; top:50%; left:0; width:50%; border-top:2px dashed #92b7a9; }
+.switch-room:has(button:last-child) .lights::before { width:100%; }
+.lights div { position:relative; background:var(--canvas); padding:8px; }
+.lights i { display:block; width:34px; height:34px; margin:0 auto 10px; border-radius:50%; border:2px solid #99acaa; }
+.lights .lit { background:#ffe2a1; border-color:#fff3bf; box-shadow:0 0 19px #ffce7280; }
+.splice-figure[data-length="long"] .splice-line { --bare-portion:66%; }
+.splice-figure[data-length="matched"] .splice-line { --bare-portion:45%; }
+.splice-slot i { right:27%; width:21%; top:8px; }
+.splice-figure[data-raised="true"] .splice-slot i { top:2px; }
+@media (max-width:540px) {
+  .lights { gap:1px; font-size:.75rem; }
+  .lights div { padding:3px; max-width:46%; }
+  .lights i { width:24px; height:24px; }
+  .switch-room button, .bed-label { width:48px; font-size:.85rem; }
+  .fit-values div { font-size:.77rem; }
+  .supply-tree { padding-inline:5px; font-size:.78rem; }
+  .path-options .button { padding:4px; }
+}

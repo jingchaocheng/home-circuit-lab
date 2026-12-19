@@ -1,3 +1,5 @@
+import { recordSkill } from './skills';
+import { TaskTitle } from './SkillsLab';
 import { useState } from 'react';
 
 const situations = [
@@ -36,14 +38,19 @@ export function SafetyScenarios() {
   const count = situations.filter((item, index) => responses[index] === item.correct).length;
 
   return <>
-    <div className="lab-controls safety-controls" role="group" aria-label="选择用电异常">{situations.map((item, index) => <button className="button light" type="button" key={item.label} aria-pressed={index === active} onClick={() => setActive(index)}>{item.label}</button>)}</div>
+    <TaskTitle id="safety" /><div className="lab-controls safety-controls" role="group" aria-label="选择用电异常">{situations.map((item, index) => <button className="button light" type="button" key={item.label} aria-pressed={index === active} onClick={() => setActive(index)}>{item.label}</button>)}</div>
     <div className="safety-situation">
       <h3>{situation.label}</h3>
       <p>{situation.detail}</p>
       <p><strong>你先做哪一件事？</strong></p>
-      <div className="quiz-options safety-choices">{situation.choices.map((choice, index) => <button className={`button light${answer === index ? index === situation.correct ? ' answer-correct' : ' answer-retry' : ''}`} type="button" key={choice} aria-pressed={answer === index} onClick={() => setResponses(previous => ({ ...previous, [active]: index }))}>{choice}</button>)}</div>
+      <div className="quiz-options safety-choices">{situation.choices.map((choice, index) => <button className={`button light${answer === index ? index === situation.correct ? ' answer-correct' : ' answer-retry' : ''}`} type="button" key={choice} aria-pressed={answer === index} onClick={() => {
+        const next = { ...responses, [active]: index };
+        setResponses(next);
+        if (situations.every((item,i) => next[i] === item.correct)) recordSkill('safety');
+      }}>{choice}</button>)}</div>
       <div aria-live="polite">{answer !== undefined && <div className="experiment-detail safety-feedback"><h3>{answer === situation.correct ? '这个处理更安全' : '想一想这个动作会把你带到哪里'}</h3><p>{situation.feedback[answer]}</p></div>}</div>
     </div>
+    {active === 0 && answer === situation.correct && <button className="button light" onClick={() => setActive(situations.length - 1)}>情况变化 · 报修时发现冒烟，再判断</button>}
     <p className="lab-reading" aria-live="polite">已正确判断 {count} / {situations.length} 个情境</p>
   </>;
 }

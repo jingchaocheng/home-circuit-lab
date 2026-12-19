@@ -7,7 +7,7 @@ export function PlanReading() {
   const [view, setView] = useState<(typeof drawingViews)[number][0]>('plan');
   const [answer, setAnswer] = useState<string>();
 
-  return <section className="case-exercise" aria-labelledby="read-plan-title">
+  return <section className="case-exercise" id="plan-reading" tabIndex={-1} aria-labelledby="read-plan-title">
     <h3 id="read-plan-title">读图练习 · 从主卧插座找到箱门编号</h3>
     <p>主卧灯和主卧插座虽然在同一房间，但各有归属。用下面三种表示追踪主卧插座，找出它对应的编号。</p>
     <div className="lab-controls" role="group" aria-label="图纸视图">{drawingViews.map(([id, label]) => <button type="button" key={id} className="button light" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div>
@@ -37,7 +37,7 @@ const protectionSamples = [
 
 export function ProtectionReading() {
   const [chosen, setChosen] = useState<(typeof protectionSamples)[number]>();
-  return <section className="case-exercise" aria-labelledby="protection-title">
+  return <section className="case-exercise" id="protection-reading" tabIndex={-1} aria-labelledby="protection-title">
     <h3 id="protection-title">器件识读 · 哪个示例同时提供两类保护？</h3>
     <p>比较三种虚构面板上的关键标记。选出能同时提供过电流保护和剩余电流保护的器件。实际器件需按型号查阅制造商资料。</p>
     <div className="nameplate-list" role="group" aria-label="比较三种保护器件示例">{protectionSamples.map(sample => <button className="nameplate protection-plate" type="button" key={sample.id} aria-pressed={chosen?.id === sample.id} onClick={() => setChosen(sample)}>
@@ -56,11 +56,11 @@ export function ProtectionScenario() {
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState<'overcurrent' | 'residual'>();
   const scenario = protectionScenarios[active];
-  return <section className="case-exercise" aria-labelledby="protection-scenario-title">
+  return <section className="case-exercise" id="protection-scenario" tabIndex={-1} aria-labelledby="protection-scenario-title">
     <h3 id="protection-scenario-title">看读数判断 · 电流偏大，还是少了回程？</h3>
     <p>假设 K1 使用本课示例的 C16、IΔn 30 mA RCBO。下面是虚拟仪表的两组读数。先选该关注哪类保护，再展开解析。模型用于区分两个量。</p>
     <div className="lab-controls" role="group" aria-label="保护情境">{protectionScenarios.map(({ title }, index) => <button type="button" className="button light" key={title} aria-pressed={active === index} onClick={() => { setActive(index); setAnswer(undefined); }}>{title}</button>)}</div>
-    <dl className="experiment-results" aria-live="polite"><div><dt>流出电流</dt><dd>{scenario.out}</dd></div><div><dt>返回电流</dt><dd>{scenario.back}</dd></div><div><dt>流出与返回的差额</dt><dd>{scenario.difference}</dd></div></dl>
+    <dl className="experiment-results" aria-live="polite"><div><dt>流出电流</dt><dd>{scenario.out}</dd></div><div><dt>返回电流</dt><dd>{scenario.back}</dd></div><div><dt>流出与返回的差额</dt><dd>{answer ? scenario.difference : "先心算"}</dd></div></dl>
     <div className="lab-controls" role="group" aria-label="选择应关注的保护"><button type="button" className="button light" aria-pressed={answer === 'overcurrent'} onClick={() => setAnswer('overcurrent')}>关注过电流</button><button type="button" className="button light" aria-pressed={answer === 'residual'} onClick={() => setAnswer('residual')}>关注剩余电流</button></div>
     <div aria-live="polite">{answer && <p className="lab-reading">{answer === scenario.answer ? '判断正确。' : '再区分工作电流和两边的差额。'}{scenario.explanation}</p>}</div>
   </section>;
@@ -108,7 +108,7 @@ export function RepairReport() {
     setSubmitted({ time: String(data.get('time')).trim(), range: String(data.get('range')).trim(), running: String(data.get('running')).trim() });
   }
 
-  return <section className="case-exercise" aria-labelledby="repair-title">
+  return <section className="case-exercise" id="repair" tabIndex={-1} aria-labelledby="repair-title">
     <h3 id="repair-title">报修练习 · 只根据观察写一条说明</h3>
     <p>晚饭前约 18:40，K1 对应的厨房台面插座断电，客厅灯还亮。断电前厨房电器正在运行。你从安全位置观察到这些现象，没有看到冒烟或积水。</p>
     <form className="exercise-form" onSubmit={checkReport} onChange={() => setSubmitted(undefined)}>
